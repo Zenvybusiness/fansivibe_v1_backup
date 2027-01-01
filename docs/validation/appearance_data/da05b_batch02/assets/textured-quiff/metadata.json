@@ -1,0 +1,143 @@
+{
+  "format": "fansivibe-adi03a-generated-reference/2",
+  "canonical_id": "hair-textured-quiff",
+  "canonical_doc_id": "term-hair-textured-quiff",
+  "canonical_doc_version": 4,
+  "style_name": "Textured Quiff",
+  "status": "draft",
+  "customer_eligible": false,
+  "is_rankable": false,
+  "generated_at": "2027-01-01",
+  "provider": "Codex built-in image_gen",
+  "model": "not exposed by generation tool",
+  "origin": "AI-generated synthetic illustration",
+  "rights": {
+    "internal_use": "draft internal review only",
+    "publication": "pending",
+    "training": "pending",
+    "professional_accuracy_review": "pending",
+    "customer_disclosure": "identify as AI-generated synthetic reference"
+  },
+  "views": [
+    {
+      "view_role": "front",
+      "display_order": 1,
+      "is_primary": true,
+      "original": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/originals/front.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 1990505,
+        "sha256": "c025d1651ed36958e06068e2975414d3c2e5e3d601726708b4dfed1bcc32fddf"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/front.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 70442,
+        "sha256": "1cfbf3d06e76f0c13fb3ea29da1001eea0573be8b600e5ce17c2c7859a3e29d9"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/thumbnails/front.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 8102,
+        "sha256": "e57953f69a1a0ab8dace92dd5f43892a178ffd6ed6c26102f6c94b97835d21ea"
+      },
+      "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/hair-textured-quiff/views/front"
+    },
+    {
+      "view_role": "left",
+      "display_order": 2,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/originals/left.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2159933,
+        "sha256": "26de2254e797d2f64d5688117f597abf954e39be554249b06e17537a502e6bb1"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/left.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 101396,
+        "sha256": "88b3ca56f13393219a4826fe9e18cbc310dde82a462f29e136c42e7a5d086dd1"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/thumbnails/left.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 11826,
+        "sha256": "113452f98a5d9c5c2bd1ddfbc1a1b872ad12b43f07a610cae42e7a8bd46acc6e"
+      },
+      "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/hair-textured-quiff/views/left"
+    },
+    {
+      "view_role": "right",
+      "display_order": 3,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/originals/right.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2147100,
+        "sha256": "cf0cc91a54c28c62967b784768baea11b6a003f6ce557fcd2ef9d9fcc6398e32"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/right.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 97868,
+        "sha256": "792680ea093a85e7cc1a6e43cbdb924cc5fe262fd1684afce728b5d1bc9adda6"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/thumbnails/right.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 11666,
+        "sha256": "d17b3844911de472754b50e3e86e0afc87b728133ab44bcf30527793eff8ffdc"
+      },
+      "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/hair-textured-quiff/views/right"
+    },
+    {
+      "view_role": "back",
+      "display_order": 4,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/originals/back.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2178327,
+        "sha256": "2fe5cb3d11b6ca423307b15311ef8a3865eb7d68b72537639764de1ebd0f52a9"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/back.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 115626,
+        "sha256": "b4d6b379b4d91915859f1a7c70e1ef3066129fed3b5dbe5eb00626e77462e917"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/thumbnails/back.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 12964,
+        "sha256": "8cd93778f7a45806a21dd5643ed043d0cf28753f7e9c3beb23e9e7b45ed846d7"
+      },
+      "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/hair-textured-quiff/views/back"
+    }
+  ]
+}

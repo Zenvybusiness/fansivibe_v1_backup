@@ -1,0 +1,646 @@
+{
+  "title": "DA-05A Batch 1 asset manifest",
+  "format": "fansivibe-da05a-asset-manifest/1",
+  "assets": [
+    {
+      "candidate": "Crew Cut",
+      "view_role": "front",
+      "display_order": 1,
+      "is_primary": true,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/originals/front.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 1979090,
+        "sha256": "5b504bf361a43e545c1e5d951901faf87ee65dc0d810a77d3a0587cc6b5e041f"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/front.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 67340,
+        "sha256": "2b2437019fdb099b2a762931ef5bc5b516bb68071cd8ab38bb8b4c7053e04d02"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/thumbnails/front.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 7144,
+        "sha256": "b2740a33b2c45feb8edab8b02f994758c4d1900568719eef4a63bd5451e2f86d"
+      },
+      "prompt_sha256": "b1a50a85fd613cd0790e76d636332a75e15e8afd858e36a6adf311a407ffda6f",
+      "prompt_spec_ref": "DA05A_BATCH01 generation brief; provider prompt submitted per view; model identifier unavailable"
+    },
+    {
+      "candidate": "Crew Cut",
+      "view_role": "left",
+      "display_order": 2,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/originals/left.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2166630,
+        "sha256": "eab8c770c46e37f4e2ce30259aa8054501751e3c04147c6b62c52c0a064170e1"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/left.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 104740,
+        "sha256": "163894500242b159afe45ae2cc150b2b0b932b6da960c43cc0f8e2a8435a981f"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/thumbnails/left.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 11022,
+        "sha256": "44ffcc7919057b84af46db41c471ff2fda328413e89e47b226094e3ba974099b"
+      },
+      "prompt_sha256": "9dfcec08646a9dd5d24898089a9b7e3c09284b2c25629b6cddf1d6a89295898e",
+      "prompt_spec_ref": "DA05A_BATCH01 generation brief; provider prompt submitted per view; model identifier unavailable"
+    },
+    {
+      "candidate": "Crew Cut",
+      "view_role": "right",
+      "display_order": 3,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/originals/right.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2118003,
+        "sha256": "b87a9bdf844aade609f09b2388fa3b761b593f13446559de3efa33ceb81f8376"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/right.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 90526,
+        "sha256": "6f8e6cf810c16a71930788c29605e1e6ecf938b885bffc8ded8a37f2716802bb"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/thumbnails/right.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 9624,
+        "sha256": "dc9223a44d47fc7ff2729ed3e5d696a17ad763aef5dfe8750a25482395a2a94c"
+      },
+      "prompt_sha256": "3895f10fee5b5fd82e150f4d1527ff48582e3ac7f47bd49d11407f68c5bc2dea",
+      "prompt_spec_ref": "DA05A_BATCH01 generation brief; provider prompt submitted per view; model identifier unavailable"
+    },
+    {
+      "candidate": "Crew Cut",
+      "view_role": "back",
+      "display_order": 4,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/originals/back.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2179219,
+        "sha256": "464418aae1d4b2ad831cf3b0b0d7366eb169e6ddb3014fe4d1385b2940bbf04c"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/back.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 113854,
+        "sha256": "78fd830e904f4ac641d6a3f92d2ee8e93c92fd4601c8249fca8a739fcd6ca284"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/thumbnails/back.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 11946,
+        "sha256": "c0dff71163ae49979ad903d86149296fda10c75d956b8b8ba0a777989a7b6444"
+      },
+      "prompt_sha256": "b43faa52585c6d76445e44addecc6ee5bb0441435ab476f80f74100dd19e852d",
+      "prompt_spec_ref": "DA05A_BATCH01 generation brief; provider prompt submitted per view; model identifier unavailable"
+    },
+    {
+      "candidate": "Uniform Buzz",
+      "view_role": "front",
+      "display_order": 1,
+      "is_primary": true,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/originals/front.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2099415,
+        "sha256": "aff3a61e088514bb5a4bd82b507c449494aad4d780b0819ede2d257be5b8f76c"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/front.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 87210,
+        "sha256": "4fc2a5be372f7112051812a4933c89b01f86de36c6c1693e27afb47066df5efb"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/thumbnails/front.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 8540,
+        "sha256": "c3cda7363450f958c5fe545e0ff3f470ddb8a108fcac130fbd86717636b53e1f"
+      },
+      "prompt_sha256": "efdc521f45b7825df84b35b0ec98563572f62405a7200ccced84294830398d0f",
+      "prompt_spec_ref": "DA05A_BATCH01 generation brief; provider prompt submitted per view; model identifier unavailable"
+    },
+    {
+      "candidate": "Uniform Buzz",
+      "view_role": "left",
+      "display_order": 2,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/originals/left.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2110097,
+        "sha256": "d4f6518f205fd6a62cee5d14eb45382f3b9dce84ee1aeab9da4211639c09f2e0"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/left.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 92578,
+        "sha256": "7f30ea6c29aa67cfaaceae275ff32a7b476f22c4da14ec8a631a358eb2b2ea0a"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/thumbnails/left.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 9890,
+        "sha256": "e83b2c40bd79e2bc11961982f03bdda372f768019859199efb2b888271ad7f7e"
+      },
+      "prompt_sha256": "1077d788a747edac1350a47fab813486c6d5b905e35226c3be9fabe0f3dca823",
+      "prompt_spec_ref": "DA05A_BATCH01 generation brief; provider prompt submitted per view; model identifier unavailable"
+    },
+    {
+      "candidate": "Uniform Buzz",
+      "view_role": "right",
+      "display_order": 3,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/originals/right.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2135613,
+        "sha256": "82be22a34ce27c5181a8b1382cffe08ebc8366a109dc08d77547c40f5b14fccf"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/right.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 98682,
+        "sha256": "203a5be75f51645d959920f16bed4413f03b2f8c802d5a195585ce47411c521f"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/thumbnails/right.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 9568,
+        "sha256": "a1ca40e65883194c9f387e6c5bad010e5544533a3fb61a788cd125817d7cc350"
+      },
+      "prompt_sha256": "2f40d8e8ec2fab7a897eeb34a757581097c1e008122aa458f8eb6e44b903a16f",
+      "prompt_spec_ref": "DA05A_BATCH01 generation brief; provider prompt submitted per view; model identifier unavailable"
+    },
+    {
+      "candidate": "Uniform Buzz",
+      "view_role": "back",
+      "display_order": 4,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/originals/back.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2089348,
+        "sha256": "4279d5542405806e0686ddba14e7d59c12d530ca2753882ac1383516f32a0efa"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/back.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 102806,
+        "sha256": "0b271a487c155a398ae0569ba6305f782e4c0a55e1276f0de2409d2fd2d77b46"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/thumbnails/back.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 10492,
+        "sha256": "a34a9cab5077c5b9e6a1f0da706e9686d7f76b22deb2946c50a63f8859896001"
+      },
+      "prompt_sha256": "91770601e4ff08c1e9326a5b9ee42281467b6f66ed8294f5537e5f1f1e3a0131",
+      "prompt_spec_ref": "DA05A_BATCH01 generation brief; provider prompt submitted per view; model identifier unavailable"
+    },
+    {
+      "candidate": "Caesar",
+      "view_role": "front",
+      "display_order": 1,
+      "is_primary": true,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/originals/front.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2096334,
+        "sha256": "88078a61705f31a97ec90d05578106a85226c81dd5b4426a730b5877a067d638"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/front.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 87920,
+        "sha256": "bcd8a0e10c6ab2d42764f87ef34a8ba3f7addc04a3e959572fcbdfac3908f62f"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/thumbnails/front.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 8556,
+        "sha256": "957d8a674c912b9a2a81b6fb3fd1a7a79e04b3f870650352b323cb623cc27e6b"
+      },
+      "prompt_sha256": "32d4a9785ee7863e46911bc12f40345ba4cf2e5cfa54afd3f6e08112b82baa10",
+      "prompt_spec_ref": "DA05A_BATCH01 generation brief; provider prompt submitted per view; model identifier unavailable"
+    },
+    {
+      "candidate": "Caesar",
+      "view_role": "left",
+      "display_order": 2,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/originals/left.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2153784,
+        "sha256": "306bec242aceb6d66fdee051f7b75a56e12e0b6ea7aa4efc29b4354e666c0018"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/left.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 102652,
+        "sha256": "af4749fa6ccab5de935c90294c808e59ec8e55b0204c44c4a55b26c961e2273b"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/thumbnails/left.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 10596,
+        "sha256": "be05447f8525badf837ceabc92da983245fb4bed62868cd28986f070f36a0600"
+      },
+      "prompt_sha256": "ddcb238793143a9baa0ffd496c3874e4f26fe3d04491d6df0c159adbc2f557b8",
+      "prompt_spec_ref": "DA05A_BATCH01 generation brief; provider prompt submitted per view; model identifier unavailable"
+    },
+    {
+      "candidate": "Caesar",
+      "view_role": "right",
+      "display_order": 3,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/originals/right.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2134823,
+        "sha256": "c3980189863f26f9eb7f026ecc2386f0e512a2205f46421570d896139d5b333c"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/right.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 101212,
+        "sha256": "5d80766afbccbe226b155a3c0cac8ddccf13296ab5cc27678c7b83a4f52503ff"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/thumbnails/right.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 10040,
+        "sha256": "8eda522bece98b9d9f7cb9456953abcca63aa075862e6a0dcc87899f0e3e6fb9"
+      },
+      "prompt_sha256": "7b64a509276a38a554ce12c152f384ed8648af38958a9fa24dd95263c4342375",
+      "prompt_spec_ref": "DA05A_BATCH01 generation brief; provider prompt submitted per view; model identifier unavailable"
+    },
+    {
+      "candidate": "Caesar",
+      "view_role": "back",
+      "display_order": 4,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/originals/back.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2160230,
+        "sha256": "200cc8baa04bb6cf62f9eacf543aa076c8d5fa7b7d089a0ab1facd2b9473ef99"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/back.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 116556,
+        "sha256": "f0be9b788a5654d0546e26c9b79d70313b335139ada8d9e6fbceaf96969885e8"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/thumbnails/back.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 11504,
+        "sha256": "844bfc0e64420a73447b7370975ad7f2603c9ae7d58c36db4a70b1f7d192005c"
+      },
+      "prompt_sha256": "21f94bc5b0cb3475c25c902eeb94527a607fc8abea4c07ca4a8dd5b8c812f76a",
+      "prompt_spec_ref": "DA05A_BATCH01 generation brief; provider prompt submitted per view; model identifier unavailable"
+    },
+    {
+      "candidate": "Light Stubble",
+      "view_role": "front",
+      "display_order": 1,
+      "is_primary": true,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/originals/front.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2160125,
+        "sha256": "7d32ed60cc25c81234402de86a8e2bc2cd912d5b65d131e591e627c7f10009e9"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/front.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 103946,
+        "sha256": "ccda6f3e43916931c650920d3a6433ee6a701f8fd4421a4d0ee9af56eff768d7"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/thumbnails/front.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 10110,
+        "sha256": "5496ce77e2477154c0760dee84ee12ed7c6166aca1c33f5cfce4ca98fad06142"
+      },
+      "prompt_sha256": "a1f5c990bc09c8a69452e1e469b7c11839681265c0e64a9be1f789b064c5b82d",
+      "prompt_spec_ref": "DA05A_BATCH01 generation brief; provider prompt submitted per view; model identifier unavailable"
+    },
+    {
+      "candidate": "Light Stubble",
+      "view_role": "left",
+      "display_order": 2,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/originals/left.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2318918,
+        "sha256": "a5485259c09477201a79b1ef2263e128629bc80cd1135430eda031b8a7586c7f"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/left.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 136714,
+        "sha256": "86a2825c45c5c54ef84b8f7ab8d79e351e7134011879da5ef63d3dd93e037df8"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/thumbnails/left.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 12976,
+        "sha256": "4a073cd68bdc1957ab7369b96778f346d4d91b3f4ca099b9cc350f5d32ae7ff2"
+      },
+      "prompt_sha256": "91022b2a27bd6fa62e127c0f043beabff65738dc05c04e4fa1f51d177c020e0a",
+      "prompt_spec_ref": "DA05A_BATCH01 generation brief; provider prompt submitted per view; model identifier unavailable"
+    },
+    {
+      "candidate": "Light Stubble",
+      "view_role": "right",
+      "display_order": 3,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/originals/right.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2325943,
+        "sha256": "75952ad1a355247e751b3d833f70cbfe7d20abeeb0b97a10b7b42cefa341348a"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/right.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 140062,
+        "sha256": "0e0448d1ce4dc58a36f2c98affe8bfbc68726aac47c6218a627a81a238d9fd4c"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/thumbnails/right.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 12766,
+        "sha256": "ee9af928ea392079f215a173f3aa41766214a7f583faf757041f88d6e22d15f8"
+      },
+      "prompt_sha256": "84193ae0a5493b9668265aa2e1ae5a97edb5e16683b5632f9b6a9622e78658c8",
+      "prompt_spec_ref": "DA05A_BATCH01 generation brief; provider prompt submitted per view; model identifier unavailable"
+    },
+    {
+      "candidate": "Light Stubble",
+      "view_role": "neckline",
+      "display_order": 4,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/originals/neckline.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2229710,
+        "sha256": "2778c6e733a0f68930f214c55a043126e6833218b50b40ab05825f33c311259e"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/neckline.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 124488,
+        "sha256": "eb61cc4bcc51750d6ddde78c563bb4a2af70a253c2b71f86fef1e6fb6498585f"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/thumbnails/neckline.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 11964,
+        "sha256": "644d7d8ab5b3e036f592cf1eee3dfcad79602e4595be3b4bf5014e5d1c1a5719"
+      },
+      "prompt_sha256": "8c7f82a9f9c3b886895d30cde5c1287e158da41d5a7541ef1656fe96323e9b24",
+      "prompt_spec_ref": "DA05A_BATCH01 generation brief; provider prompt submitted per view; model identifier unavailable"
+    },
+    {
+      "candidate": "Full Beard",
+      "view_role": "front",
+      "display_order": 1,
+      "is_primary": true,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/originals/front.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2229524,
+        "sha256": "ad0564a69da6b6ed70b314472f76a2dcaa35d7ec16199f09ab6249a02cac5b4c"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/front.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 121554,
+        "sha256": "c08b732212c3c2ef567a3478cdc43a4a18190146fbb1bdb1f9ee7143c6ef0086"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/thumbnails/front.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 13004,
+        "sha256": "666353e2dd3ecd405efcd4e734e69d7dc51cc71aec9334aaadc331cc5620dbbd"
+      },
+      "prompt_sha256": "2ce71ecf1fcfcf6665251dec1871527082ad7d7b1c82875d41f6c696e7a2f828",
+      "prompt_spec_ref": "DA05A_BATCH01 generation brief; provider prompt submitted per view; model identifier unavailable"
+    },
+    {
+      "candidate": "Full Beard",
+      "view_role": "left",
+      "display_order": 2,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/originals/left.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2442042,
+        "sha256": "3dba8ba2aadd648ab449c1181dcdce4e17ef818d97c2783867cd0f969d627ddc"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/left.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 159780,
+        "sha256": "84794e96d0b19275469290ded2d96beac13b41018f9c7a063996480d63deb859"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/thumbnails/left.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 16270,
+        "sha256": "1909d3b6d0519c724490831a8e9d28ad99eda98898bf2a91eadad1be1583764a"
+      },
+      "prompt_sha256": "e828d853e77c10478eaa60149bfb7f66647293d783aaeeb3b7b1f2a62f70dc20",
+      "prompt_spec_ref": "DA05A_BATCH01 generation brief; provider prompt submitted per view; model identifier unavailable"
+    },
+    {
+      "candidate": "Full Beard",
+      "view_role": "right",
+      "display_order": 3,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/originals/right.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2418607,
+        "sha256": "4722dcb0c50c3a06c59b4de2bfdb6c890d2ef644b8331137c0f6a77ccf93d533"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/right.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 157240,
+        "sha256": "3537a5f6d6c4a1b045ac82bbd7083b4195bc253e4a62013e16f97b9d93161d6e"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/thumbnails/right.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 15654,
+        "sha256": "a461c60e25871193cac6c34d509f7bd21aa10ee40800d8071876edeb4197f0a0"
+      },
+      "prompt_sha256": "ca5102f8b12853d316b0b4bbc990776ddac2c0865f9cba96b12488fdcae29b9b",
+      "prompt_spec_ref": "DA05A_BATCH01 generation brief; provider prompt submitted per view; model identifier unavailable"
+    },
+    {
+      "candidate": "Full Beard",
+      "view_role": "neckline",
+      "display_order": 4,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/originals/neckline.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2258098,
+        "sha256": "28964a6b4fd32c7a5c05013db39e67b7d65f7be2ce5d2b15fdc680948b11aa48"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/neckline.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 130536,
+        "sha256": "9f6a69cf93cb89832afec9f5490c80ad6275278f865c28e149faa99b72c28860"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/thumbnails/neckline.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 14306,
+        "sha256": "44be9cdbe6dba4170a8975e890299453df3cf655bca1af580ef05eb8bc182bc0"
+      },
+      "prompt_sha256": "396e9e9b03abc36daf79cf47495795160ee12cc6004531c2a2ba07976b9681e6",
+      "prompt_spec_ref": "DA05A_BATCH01 generation brief; provider prompt submitted per view; model identifier unavailable"
+    }
+  ]
+}

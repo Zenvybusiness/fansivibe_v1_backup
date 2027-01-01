@@ -1,0 +1,143 @@
+{
+  "format": "fansivibe-adi03a-generated-reference/2",
+  "canonical_id": "grooming-classic-goatee",
+  "canonical_doc_id": "term-grooming-classic-goatee",
+  "canonical_doc_version": 1,
+  "style_name": "Classic Goatee",
+  "status": "draft",
+  "customer_eligible": false,
+  "is_rankable": false,
+  "generated_at": "2027-01-01",
+  "provider": "Codex built-in image_gen",
+  "model": "not exposed by generation tool",
+  "origin": "AI-generated synthetic illustration",
+  "rights": {
+    "internal_use": "draft internal review only",
+    "publication": "pending",
+    "training": "pending",
+    "professional_accuracy_review": "pending",
+    "customer_disclosure": "identify as AI-generated synthetic reference"
+  },
+  "views": [
+    {
+      "view_role": "front",
+      "display_order": 1,
+      "is_primary": true,
+      "original": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/originals/front.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 1965532,
+        "sha256": "0ad3b08dd1017b2a16dede2ed6cafe1801a4545d03be45c2927e415e52736fb1"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/front.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 71184,
+        "sha256": "cd5425dad4a5d91ca9361a7954da53d15314fc2ade4ebd3d3994075ebbe00271"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/thumbnails/front.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 8140,
+        "sha256": "70eb088c8797dcb6c02448e267c051ed8d96b73d2c5ee2d12395a2187b25b4ff"
+      },
+      "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/grooming-classic-goatee/views/front"
+    },
+    {
+      "view_role": "left",
+      "display_order": 2,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/originals/left.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2253417,
+        "sha256": "b89e6589df3f29da9a5a7ddb3bb54281b184473b08c32554362e5c22ac57c2cc"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/left.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 125940,
+        "sha256": "1e794bc9d842690d8c5e48c638c02868e33d15959466d8d9792c6db84f3fa42a"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/thumbnails/left.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 11886,
+        "sha256": "119e9a78d5bd9b861ba45a9698ac5c1ec671d57ccf3d55586c4219b4944a73e4"
+      },
+      "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/grooming-classic-goatee/views/left"
+    },
+    {
+      "view_role": "right",
+      "display_order": 3,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/originals/right.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2219682,
+        "sha256": "4a12b6da881819a056a62362f155570ad29d143aceb3b19e6b3719603c39edf5"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/right.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 120932,
+        "sha256": "8736f21cfe73806e9338e7705e910c1b30773ccafb12957b0f3e4f1d4403b38a"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/thumbnails/right.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 11698,
+        "sha256": "1e5d209fbebe742a632dbc0c410d3ab6c14f77049d056a1c37948d9c50b3d965"
+      },
+      "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/grooming-classic-goatee/views/right"
+    },
+    {
+      "view_role": "neckline",
+      "display_order": 4,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/originals/neckline.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2055530,
+        "sha256": "e1263286149334499ea80bf471d2309e683674f9346e5771e4b455261ade9ded"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/neckline.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 91360,
+        "sha256": "9badb17a19a4b072c98f1d4db5c2b8249c973dc8706840536b66ecc3a624014d"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/thumbnails/neckline.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 10354,
+        "sha256": "4ad840ec481276655be5f3d08f18fae75650e5bc2a5c1cebcf2292d85733d6b5"
+      },
+      "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/grooming-classic-goatee/views/neckline"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "format": "fansivibe-da05b-generation-briefs/1",
+  "provider": "Codex built-in image_gen",
+  "model": "not exposed",
+  "actual_prompt_capture": "Full prompt transcript was not exposed as a durable record. Briefs below are summaries, not verbatim prompts.",
+  "candidates": {
+    "hair-textured-quiff": {
+      "name": "Textured Quiff",
+      "views": {
+        "front": {
+          "brief": "Front view; Front-focused upward lift and volume with separated top texture. Side connection and transition are variable, not identity requirements. Neutral cream technical studio image, keep same candidate subject and construction."
+        },
+        "left": {
+          "brief": "True left profile; Front-focused upward lift and volume with separated top texture. Side connection and transition are variable, not identity requirements. Neutral cream technical studio image, keep same candidate subject and construction."
+        },
+        "right": {
+          "brief": "True right profile; Front-focused upward lift and volume with separated top texture. Side connection and transition are variable, not identity requirements. Neutral cream technical studio image, keep same candidate subject and construction."
+        },
+        "back": {
+          "brief": "Straight rear view; Front-focused upward lift and volume with separated top texture. Side connection and transition are variable, not identity requirements. Neutral cream technical studio image, keep same candidate subject and construction."
+        }
+      }
+    },
+    "grooming-classic-goatee": {
+      "name": "Classic Goatee",
+      "views": {
+        "front": {
+          "brief": "Front view; Exact existing identity is Classic Goatee: cheeks bare; short chin and under-lip coverage; moustache absent; mouth-corner connectors absent. Neutral cream technical studio image, keep same candidate subject and construction."
+        },
+        "left": {
+          "brief": "True left profile; Exact existing identity is Classic Goatee: cheeks bare; short chin and under-lip coverage; moustache absent; mouth-corner connectors absent. Neutral cream technical studio image, keep same candidate subject and construction."
+        },
+        "right": {
+          "brief": "True right profile; Exact existing identity is Classic Goatee: cheeks bare; short chin and under-lip coverage; moustache absent; mouth-corner connectors absent. Neutral cream technical studio image, keep same candidate subject and construction."
+        },
+        "neckline": {
+          "brief": "Under-chin neckline view; Exact existing identity is Classic Goatee: cheeks bare; short chin and under-lip coverage; moustache absent; mouth-corner connectors absent. Neutral cream technical studio image, keep same candidate subject and construction."
+        }
+      }
+    },
+    "grooming-balbo-beard": {
+      "name": "Balbo",
+      "views": {
+        "front": {
+          "brief": "Front view; Exact existing Balbo draft: cheeks bare, short pointed/inverted-T chin and under-lip hair, full moustache kept disconnected at the mouth corners. Neutral cream technical studio image, keep same candidate subject and construction."
+        },
+        "left": {
+          "brief": "True left profile; Exact existing Balbo draft: cheeks bare, short pointed/inverted-T chin and under-lip hair, full moustache kept disconnected at the mouth corners. Neutral cream technical studio image, keep same candidate subject and construction."
+        },
+        "right": {
+          "brief": "True right profile; Exact existing Balbo draft: cheeks bare, short pointed/inverted-T chin and under-lip hair, full moustache kept disconnected at the mouth corners. Neutral cream technical studio image, keep same candidate subject and construction."
+        },
+        "neckline": {
+          "brief": "Under-chin neckline view; Exact existing Balbo draft: cheeks bare, short pointed/inverted-T chin and under-lip hair, full moustache kept disconnected at the mouth corners. Neutral cream technical studio image, keep same candidate subject and construction."
+        }
+      }
+    }
+  }
+}

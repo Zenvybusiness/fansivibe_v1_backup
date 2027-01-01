@@ -1,0 +1,142 @@
+{
+  "format": "fansivibe-adi03a-generated-reference/2",
+  "canonical_id": "grooming-light-stubble",
+  "canonical_doc_id": "term-grooming-light-stubble",
+  "style_name": "Light Stubble",
+  "version": "DA-05A batch 1 draft candidate; existing FFO document version 1",
+  "status": "draft",
+  "customer_eligible": false,
+  "generated_at": "2027-01-01",
+  "provider": "Codex built-in image_gen",
+  "model": "not exposed by generation tool",
+  "origin": "AI-generated synthetic illustration",
+  "rights": {
+    "internal_use": "draft internal review only",
+    "publication": "pending",
+    "training": "pending",
+    "professional_accuracy_review": "pending",
+    "disclosure_required": "identify as AI-generated synthetic reference"
+  },
+  "views": [
+    {
+      "view_role": "front",
+      "display_order": 1,
+      "is_primary": true,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/originals/front.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2160125,
+        "sha256": "7d32ed60cc25c81234402de86a8e2bc2cd912d5b65d131e591e627c7f10009e9"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/front.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 103946,
+        "sha256": "ccda6f3e43916931c650920d3a6433ee6a701f8fd4421a4d0ee9af56eff768d7"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/thumbnails/front.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 10110,
+        "sha256": "5496ce77e2477154c0760dee84ee12ed7c6166aca1c33f5cfce4ca98fad06142"
+      },
+      "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/grooming-light-stubble/views/front"
+    },
+    {
+      "view_role": "left",
+      "display_order": 2,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/originals/left.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2318918,
+        "sha256": "a5485259c09477201a79b1ef2263e128629bc80cd1135430eda031b8a7586c7f"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/left.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 136714,
+        "sha256": "86a2825c45c5c54ef84b8f7ab8d79e351e7134011879da5ef63d3dd93e037df8"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/thumbnails/left.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 12976,
+        "sha256": "4a073cd68bdc1957ab7369b96778f346d4d91b3f4ca099b9cc350f5d32ae7ff2"
+      },
+      "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/grooming-light-stubble/views/left"
+    },
+    {
+      "view_role": "right",
+      "display_order": 3,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/originals/right.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2325943,
+        "sha256": "75952ad1a355247e751b3d833f70cbfe7d20abeeb0b97a10b7b42cefa341348a"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/right.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 140062,
+        "sha256": "0e0448d1ce4dc58a36f2c98affe8bfbc68726aac47c6218a627a81a238d9fd4c"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/thumbnails/right.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 12766,
+        "sha256": "ee9af928ea392079f215a173f3aa41766214a7f583faf757041f88d6e22d15f8"
+      },
+      "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/grooming-light-stubble/views/right"
+    },
+    {
+      "view_role": "neckline",
+      "display_order": 4,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/originals/neckline.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2229710,
+        "sha256": "2778c6e733a0f68930f214c55a043126e6833218b50b40ab05825f33c311259e"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/neckline.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 124488,
+        "sha256": "eb61cc4bcc51750d6ddde78c563bb4a2af70a253c2b71f86fef1e6fb6498585f"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/thumbnails/neckline.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 11964,
+        "sha256": "644d7d8ab5b3e036f592cf1eee3dfcad79602e4595be3b4bf5014e5d1c1a5719"
+      },
+      "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/grooming-light-stubble/views/neckline"
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "format": "fansivibe-adi03a-generated-reference/2",
+  "canonical_id": "hair-crew-cut",
+  "canonical_doc_id": "term-hair-crew-cut",
+  "style_name": "Crew Cut",
+  "version": "DA-05A batch 1 draft candidate; existing FFO document version 1",
+  "status": "draft",
+  "customer_eligible": false,
+  "generated_at": "2027-01-01",
+  "provider": "Codex built-in image_gen",
+  "model": "not exposed by generation tool",
+  "origin": "AI-generated synthetic illustration",
+  "rights": {
+    "internal_use": "draft internal review only",
+    "publication": "pending",
+    "training": "pending",
+    "professional_accuracy_review": "pending",
+    "disclosure_required": "identify as AI-generated synthetic reference"
+  },
+  "views": [
+    {
+      "view_role": "front",
+      "display_order": 1,
+      "is_primary": true,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/originals/front.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 1979090,
+        "sha256": "5b504bf361a43e545c1e5d951901faf87ee65dc0d810a77d3a0587cc6b5e041f"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/front.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 67340,
+        "sha256": "2b2437019fdb099b2a762931ef5bc5b516bb68071cd8ab38bb8b4c7053e04d02"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/thumbnails/front.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 7144,
+        "sha256": "b2740a33b2c45feb8edab8b02f994758c4d1900568719eef4a63bd5451e2f86d"
+      },
+      "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/hair-crew-cut/views/front"
+    },
+    {
+      "view_role": "left",
+      "display_order": 2,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/originals/left.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2166630,
+        "sha256": "eab8c770c46e37f4e2ce30259aa8054501751e3c04147c6b62c52c0a064170e1"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/left.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 104740,
+        "sha256": "163894500242b159afe45ae2cc150b2b0b932b6da960c43cc0f8e2a8435a981f"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/thumbnails/left.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 11022,
+        "sha256": "44ffcc7919057b84af46db41c471ff2fda328413e89e47b226094e3ba974099b"
+      },
+      "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/hair-crew-cut/views/left"
+    },
+    {
+      "view_role": "right",
+      "display_order": 3,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/originals/right.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2118003,
+        "sha256": "b87a9bdf844aade609f09b2388fa3b761b593f13446559de3efa33ceb81f8376"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/right.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 90526,
+        "sha256": "6f8e6cf810c16a71930788c29605e1e6ecf938b885bffc8ded8a37f2716802bb"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/thumbnails/right.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 9624,
+        "sha256": "dc9223a44d47fc7ff2729ed3e5d696a17ad763aef5dfe8750a25482395a2a94c"
+      },
+      "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/hair-crew-cut/views/right"
+    },
+    {
+      "view_role": "back",
+      "display_order": 4,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/originals/back.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2179219,
+        "sha256": "464418aae1d4b2ad831cf3b0b0d7366eb169e6ddb3014fe4d1385b2940bbf04c"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/back.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 113854,
+        "sha256": "78fd830e904f4ac641d6a3f92d2ee8e93c92fd4601c8249fca8a739fcd6ca284"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/thumbnails/back.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 11946,
+        "sha256": "c0dff71163ae49979ad903d86149296fda10c75d956b8b8ba0a777989a7b6444"
+      },
+      "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/hair-crew-cut/views/back"
+    }
+  ]
+}

@@ -1,0 +1,1053 @@
+{
+  "title": "DA-05A Parallel Fashion Knowledge, Practical Intelligence and Visual Collection — Batch 1",
+  "format": "fansivibe-da05a-draft-batch/1",
+  "source_dataset": "docs/validation/appearance_data/ADI02_PILOT_15_APPEARANCE_DATASET.json",
+  "created_at": "2027-01-01",
+  "candidate_count": 5,
+  "asset_view_count": 20,
+  "lifecycle": "draft",
+  "purpose": "internal candidate review; descriptive and practical explanation only after independent governance release",
+  "customer_eligible": false,
+  "ranking_authorized": false,
+  "production_release_authorized": false,
+  "candidates": [
+    {
+      "record_id": "adi02-crew-cut",
+      "reference_title": "Crew cut",
+      "category": "hairstyle",
+      "canonical_knowledge_identity": "hair-crew-cut",
+      "knowledge_document": {
+        "canonical_id": "hair-crew-cut",
+        "claims": [
+          {
+            "applicability": {
+              "scope": "Comparison of short clipper cuts where the top is available for inspection."
+            },
+            "claim_id": "draft-ke6-r01-crew-guard-overlap",
+            "claim_type": "practical_guidance",
+            "evidence": [
+              {
+                "kind": "external",
+                "locator": "What Is the Difference Between a Brush Cut, Buzz Cut and Crew Cut? and How to Style a Brush Cut",
+                "reference": "https://wahlusa.com/how-to/haircutting/mens-haircuts/brush-cut"
+              },
+              {
+                "kind": "external",
+                "locator": "Your Guide to Haircut Numbers and Haircut Lengths to Try (Brush Cut)",
+                "reference": "https://wahlusa.com/how-to/haircutting/haircuts-101/guide-combs"
+              },
+              {
+                "kind": "external",
+                "locator": "What’s the shortest buzz cut? and Buzz cut styles: Induction cut, Butch cut, Fade buzz, Burr cut, Crew cut",
+                "reference": "https://www.moesbarbershop.ca/blog/buzz-cut-guide"
+              }
+            ],
+            "limitations": [
+              "Manufacturer guard examples are illustrative. The existing graduated crew record remains in scope."
+            ],
+            "statement": "A single guard number cannot resolve crew versus brush. Wahl lists one guard in both categories. Compare the dry front-to-crown length change with the shape in which the top is worn.",
+            "support": "supported",
+            "uncertainty": "Local label use can overlap."
+          }
+        ],
+        "doc_id": "term-hair-crew-cut",
+        "doc_type": "term",
+        "entity_kind": "hair",
+        "language": "en",
+        "payload": {
+          "catalog_batch": "short-crops-v81",
+          "catalog_classification": "independent",
+          "construction_notes": "Graduated example retains the front longer than the crown. Some sources describe more even tops.",
+          "name": "Crew cut",
+          "profile": {
+            "claim_references": [
+              {
+                "claim_id": "short-buzz-crew-construction",
+                "doc_id": "rule-hairstyle-short-buzz-crew-construction",
+                "essential": true,
+                "revision": 1,
+                "role": "construction"
+              },
+              {
+                "claim_id": "short-crown-whorl-assessment",
+                "doc_id": "rule-hairstyle-short-crown-whorl-assessment",
+                "essential": false,
+                "revision": 1,
+                "role": "feasibility"
+              },
+              {
+                "claim_id": "outline-transition-and-top-upkeep",
+                "doc_id": "rule-hairstyle-feasibility-outline-transition-and-top-upkeep",
+                "essential": false,
+                "revision": 1,
+                "role": "maintenance"
+              },
+              {
+                "claim_id": "short-top-retention-and-side-reconnection",
+                "doc_id": "rule-hairstyle-transformation-short-top-retention-and-side-reconnection",
+                "essential": false,
+                "revision": 1,
+                "role": "transformation"
+              }
+            ],
+            "construction": {
+              "regions": {
+                "back": {
+                  "length": "compact"
+                },
+                "crown": {
+                  "length": "compact"
+                },
+                "front": {
+                  "length": "retained"
+                },
+                "sides": {
+                  "length": "compact"
+                }
+              }
+            },
+            "construction_class": "cut",
+            "family": "short",
+            "variation_axes": [
+              "regional_length",
+              "transition"
+            ]
+          },
+          "style": "Crew cut"
+        },
+        "provenance": {
+          "confidence": null,
+          "source": "K7.V8.1 curated revision-pinned draft construction records",
+          "source_type": "INFERRED"
+        },
+        "status": "draft",
+        "version": 1
+      },
+      "structured_attributes": {
+        "family": "short",
+        "construction_class": "cut",
+        "construction": {
+          "regions": {
+            "back": {
+              "length": "compact"
+            },
+            "crown": {
+              "length": "compact"
+            },
+            "front": {
+              "length": "retained"
+            },
+            "sides": {
+              "length": "compact"
+            }
+          }
+        },
+        "variation_axes": [
+          "regional_length",
+          "transition"
+        ]
+      },
+      "hair_or_beard_requirements": {
+        "hair_texture": "not established by this identity record",
+        "density": "not established by this identity record",
+        "length": "regional qualitative requirements only; see construction profile"
+      },
+      "conditional_suitability": {
+        "status": "not_established",
+        "claims": [],
+        "reason": "No universal face-shape or percentage prescription; assess the stated regional construction and the individual’s observed growth/length."
+      },
+      "practical_limitations": [
+        "Manufacturer guard examples are illustrative. The existing graduated crew record remains in scope."
+      ],
+      "barber_or_trimming_instructions": [
+        "A single guard number cannot resolve crew versus brush. Wahl lists one guard in both categories. Compare the dry front-to-crown length change with the shape in which the top is worn."
+      ],
+      "daily_styling_and_maintenance": [
+        "A single guard number cannot resolve crew versus brush. Wahl lists one guard in both categories. Compare the dry front-to-crown length change with the shape in which the top is worn."
+      ],
+      "relevant_alternatives": [],
+      "supporting_evidence": [
+        {
+          "kind": "external",
+          "locator": "What Is the Difference Between a Brush Cut, Buzz Cut and Crew Cut? and How to Style a Brush Cut",
+          "reference": "https://wahlusa.com/how-to/haircutting/mens-haircuts/brush-cut"
+        },
+        {
+          "kind": "external",
+          "locator": "Your Guide to Haircut Numbers and Haircut Lengths to Try (Brush Cut)",
+          "reference": "https://wahlusa.com/how-to/haircutting/haircuts-101/guide-combs"
+        },
+        {
+          "kind": "external",
+          "locator": "What’s the shortest buzz cut? and Buzz cut styles: Induction cut, Butch cut, Fade buzz, Burr cut, Crew cut",
+          "reference": "https://www.moesbarbershop.ca/blog/buzz-cut-guide"
+        }
+      ],
+      "knowledge_eligibility": {
+        "status": "draft",
+        "customer_eligible": false,
+        "note": "Draft knowledge; not customer-eligible."
+      },
+      "visual_collection_requirements": {
+        "target_views": [
+          "front",
+          "left profile",
+          "right profile",
+          "rear/nape"
+        ],
+        "visible_characteristics": "short sides with retained front and front-to-crown graduation; show crown and side transition"
+      },
+      "identity_aliases": [],
+      "batch_visual_reference": {
+        "metadata_key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/metadata.json",
+        "generated_asset_status": "draft_internal_review",
+        "professional_construction_review": "pending",
+        "usage_rights_clearance": "pending",
+        "customer_eligible": false,
+        "is_rankable": false
+      },
+      "da05a_prepared_information": {
+        "construction": "Existing draft describes compact sides, back and crown with the front retained; the named graduated crew differs from a uniform buzz by its front-to-crown change.",
+        "variations": "Transition and regional lengths vary; one guard number does not distinguish the constructions.",
+        "practical": "Compare relaxed dry front-to-crown fall and the crown whorl separately. Outline refresh, transition upkeep and top reshaping are distinct tasks.",
+        "observations": [
+          "dry front-to-crown length and direction",
+          "crown whorl and natural growth direction",
+          "requested side transition and front retention"
+        ],
+        "unknown": [
+          "hair texture",
+          "density",
+          "exact lengths",
+          "individual growth capacity",
+          "maintenance duration"
+        ],
+        "sources": [
+          {
+            "url": "https://wahlusa.com/how-to/haircutting/mens-haircuts/brush-cut",
+            "support": "Wahl describes crew/brush construction as retaining more length at the front and shortening toward crown; examples are not universal measurements."
+          },
+          {
+            "url": "https://wahlusa.com/how-to/haircutting/haircuts-101/guide-combs",
+            "support": "Manufacturer guard examples only; no universal guard mapping."
+          },
+          {
+            "url": "https://www.moesbarbershop.ca/blog/buzz-cut-guide",
+            "support": "Comparative description of uniform buzz and crew variation; not a suitability claim."
+          }
+        ],
+        "review": [
+          "Confirm visible front retention and graduation are a defensible Crew Cut construction.",
+          "Confirm consistency of side and crown transitions across views."
+        ],
+        "evidence_status": "source-backed descriptive examples with source-specific limits",
+        "professional_judgment": "pending",
+        "rights_clearance": "pending",
+        "customer_use": "not enabled; draft only"
+      }
+    },
+    {
+      "record_id": "adi02-buzz-cut",
+      "reference_title": "Buzz cut",
+      "category": "hairstyle",
+      "canonical_knowledge_identity": "hair-buzz",
+      "knowledge_document": {
+        "canonical_id": "hair-buzz",
+        "claims": [
+          {
+            "applicability": {
+              "scope": "Short clipper-cut terminology and intake."
+            },
+            "claim_id": "draft-ke6-r01-buzz-naming",
+            "claim_type": "definition",
+            "evidence": [
+              {
+                "kind": "external",
+                "locator": "Opening taxonomy and The Induction Cut, The Butch Cut, The Crew Cut Buzz and The Burr Cut",
+                "reference": "https://academy.cadmen.ca/blogs/b/barbershop-buzz-cut-variations"
+              },
+              {
+                "kind": "external",
+                "locator": "What’s the shortest buzz cut? and Buzz cut styles: Induction cut, Butch cut, Fade buzz, Burr cut, Crew cut",
+                "reference": "https://www.moesbarbershop.ca/blog/buzz-cut-guide"
+              }
+            ],
+            "limitations": [
+              "Family usage does not change hair-buzz construction or its parent role."
+            ],
+            "statement": "Barbering sources also use buzz cut as a family label covering a shorter blended perimeter. Specify whether the job is uniform or blended before assigning the Uniform buzz record.",
+            "support": "supported",
+            "uncertainty": "Commercial and teaching taxonomies vary."
+          }
+        ],
+        "doc_id": "term-hair-buzz",
+        "doc_type": "term",
+        "entity_kind": "hair",
+        "language": "en",
+        "payload": {
+          "catalog_batch": "short-crops-v81",
+          "catalog_classification": "supporting_family",
+          "construction_notes": "Supporting parent for the three close-length labels. No exact guard crosswalk.",
+          "name": "Uniform buzz",
+          "profile": {
+            "claim_references": [
+              {
+                "claim_id": "short-buzz-crew-construction",
+                "doc_id": "rule-hairstyle-short-buzz-crew-construction",
+                "essential": true,
+                "revision": 1,
+                "role": "construction"
+              },
+              {
+                "claim_id": "short-crown-whorl-assessment",
+                "doc_id": "rule-hairstyle-short-crown-whorl-assessment",
+                "essential": false,
+                "revision": 1,
+                "role": "feasibility"
+              },
+              {
+                "claim_id": "outline-transition-and-top-upkeep",
+                "doc_id": "rule-hairstyle-feasibility-outline-transition-and-top-upkeep",
+                "essential": false,
+                "revision": 1,
+                "role": "maintenance"
+              },
+              {
+                "claim_id": "short-top-retention-and-side-reconnection",
+                "doc_id": "rule-hairstyle-transformation-short-top-retention-and-side-reconnection",
+                "essential": false,
+                "revision": 1,
+                "role": "transformation"
+              }
+            ],
+            "construction": {
+              "regions": {
+                "back": {
+                  "length": "compact"
+                },
+                "sides": {
+                  "length": "compact"
+                },
+                "top": {
+                  "length": "compact"
+                }
+              }
+            },
+            "construction_class": "cut",
+            "family": "short",
+            "variation_axes": [
+              "regional_length",
+              "transition"
+            ]
+          },
+          "style": "Uniform buzz"
+        },
+        "provenance": {
+          "confidence": null,
+          "source": "K7.V8.1 curated revision-pinned draft construction records",
+          "source_type": "INFERRED"
+        },
+        "status": "draft",
+        "version": 1
+      },
+      "structured_attributes": {
+        "family": "short",
+        "construction_class": "cut",
+        "construction": {
+          "regions": {
+            "back": {
+              "length": "compact"
+            },
+            "sides": {
+              "length": "compact"
+            },
+            "top": {
+              "length": "compact"
+            }
+          }
+        },
+        "variation_axes": [
+          "regional_length",
+          "transition"
+        ]
+      },
+      "hair_or_beard_requirements": {
+        "hair_texture": "not established by this identity record",
+        "density": "not established by this identity record",
+        "length": "regional qualitative requirements only; see construction profile"
+      },
+      "conditional_suitability": {
+        "status": "not_established",
+        "claims": [],
+        "reason": "No universal face-shape or percentage prescription; assess the stated regional construction and the individual’s observed growth/length."
+      },
+      "practical_limitations": [
+        "Family usage does not change hair-buzz construction or its parent role."
+      ],
+      "barber_or_trimming_instructions": [],
+      "daily_styling_and_maintenance": [],
+      "relevant_alternatives": [],
+      "supporting_evidence": [
+        {
+          "kind": "external",
+          "locator": "Opening taxonomy and The Induction Cut, The Butch Cut, The Crew Cut Buzz and The Burr Cut",
+          "reference": "https://academy.cadmen.ca/blogs/b/barbershop-buzz-cut-variations"
+        },
+        {
+          "kind": "external",
+          "locator": "What’s the shortest buzz cut? and Buzz cut styles: Induction cut, Butch cut, Fade buzz, Burr cut, Crew cut",
+          "reference": "https://www.moesbarbershop.ca/blog/buzz-cut-guide"
+        }
+      ],
+      "knowledge_eligibility": {
+        "status": "draft",
+        "customer_eligible": false,
+        "note": "Draft knowledge; not customer-eligible."
+      },
+      "visual_collection_requirements": {
+        "target_views": [
+          "front",
+          "left profile",
+          "right profile",
+          "rear/nape"
+        ],
+        "visible_characteristics": "near-uniform clipped top and sides; include crown and nape to verify uniformity"
+      },
+      "identity_note": "User-facing request label Buzz Cut maps only to existing Uniform Buzz (hair-buzz) candidate for this draft. Broad buzz-cut family remains ambiguous; no alias or duplicate identity is introduced.",
+      "identity_aliases": [],
+      "batch_visual_reference": {
+        "metadata_key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/metadata.json",
+        "generated_asset_status": "draft_internal_review",
+        "professional_construction_review": "pending",
+        "usage_rights_clearance": "pending",
+        "customer_eligible": false,
+        "is_rankable": false
+      },
+      "da05a_prepared_information": {
+        "construction": "Existing identity is Uniform Buzz (hair-buzz): compact, near-uniform all-around construction in the draft profile.",
+        "variations": "Buzz Cut is a broad family label that also appears with graduated, faded and other variants; this set represents only the existing Uniform Buzz identity.",
+        "practical": "Do not infer a guard number, scalp visibility preference or maintenance interval from the image.",
+        "observations": [
+          "whether customer means uniform buzz or a named blended/faded variant",
+          "observed regional length and growth direction",
+          "explicit preference for transition or no transition"
+        ],
+        "unknown": [
+          "hair texture",
+          "density",
+          "guard number",
+          "scalp visibility preference",
+          "maintenance duration"
+        ],
+        "sources": [
+          {
+            "url": "https://academy.cadmen.ca/blogs/b/barbershop-buzz-cut-variations",
+            "support": "Distinguishes close-cut variants; supports family ambiguity, not a universal taxonomy."
+          },
+          {
+            "url": "https://www.moesbarbershop.ca/blog/buzz-cut-guide",
+            "support": "Describes uniform and varied buzz family examples; does not establish customer suitability."
+          }
+        ],
+        "review": [
+          "Confirm this image depicts Uniform Buzz rather than a blended buzz variant.",
+          "Confirm broad Buzz Cut label is not used as a new canonical alias."
+        ],
+        "evidence_status": "source-backed descriptive examples with source-specific limits",
+        "professional_judgment": "pending",
+        "rights_clearance": "pending",
+        "customer_use": "not enabled; draft only"
+      }
+    },
+    {
+      "record_id": "adi02-caesar",
+      "reference_title": "Caesar",
+      "category": "hairstyle",
+      "canonical_knowledge_identity": "hair-caesar",
+      "knowledge_document": {
+        "doc_id": "term-hair-caesar",
+        "doc_type": "term",
+        "entity_kind": "hair",
+        "status": "draft",
+        "version": 1,
+        "language": "en",
+        "provenance": {
+          "source": "K7.V8.1 curated revision-pinned draft construction records",
+          "source_type": "INFERRED",
+          "confidence": null
+        },
+        "canonical_id": "hair-caesar",
+        "payload": {
+          "style": "Caesar",
+          "name": "Caesar",
+          "catalog_batch": "short-crops-v81",
+          "catalog_classification": "independent",
+          "construction_notes": "Separate, straight, forward fringe in Wahl's example. The edge alone does not distinguish all crops.",
+          "profile": {
+            "family": "crop",
+            "construction_class": "cut",
+            "construction": {
+              "regions": {
+                "top": {
+                  "length": "compact",
+                  "direction": "forward"
+                },
+                "fringe": {
+                  "direction": "forward",
+                  "arrangement": "defined_fringe"
+                },
+                "nape": {
+                  "transition": null
+                }
+              }
+            },
+            "variation_axes": [
+              "regional_length",
+              "transition",
+              "perimeter",
+              "texture_arrangement"
+            ],
+            "claim_references": [
+              {
+                "doc_id": "rule-hairstyle-short-caesar-fringe",
+                "revision": 1,
+                "claim_id": "short-caesar-fringe",
+                "role": "construction",
+                "essential": true
+              },
+              {
+                "doc_id": "rule-hairstyle-crop-fringe-length-edge-feasibility",
+                "revision": 1,
+                "claim_id": "crop-fringe-length-edge-feasibility",
+                "role": "feasibility",
+                "essential": false
+              },
+              {
+                "doc_id": "rule-hair-fringe-brow-coverage",
+                "revision": 1,
+                "claim_id": "hair-fringe-brow-coverage",
+                "role": "visual_effect",
+                "essential": false
+              },
+              {
+                "doc_id": "rule-hairstyle-transformation-crop-to-quiff-to-backward-lift",
+                "revision": 1,
+                "claim_id": "crop-to-quiff-to-backward-lift",
+                "role": "transformation",
+                "essential": false
+              },
+              {
+                "doc_id": "rule-hairstyle-feasibility-outline-transition-and-top-upkeep",
+                "revision": 1,
+                "claim_id": "outline-transition-and-top-upkeep",
+                "role": "maintenance",
+                "essential": false
+              }
+            ]
+          }
+        }
+      },
+      "structured_attributes": {
+        "family": "crop",
+        "construction_class": "cut",
+        "construction": {
+          "regions": {
+            "top": {
+              "length": "compact",
+              "direction": "forward"
+            },
+            "fringe": {
+              "direction": "forward",
+              "arrangement": "defined_fringe"
+            },
+            "nape": {
+              "transition": null
+            }
+          }
+        },
+        "variation_axes": [
+          "regional_length",
+          "transition",
+          "perimeter",
+          "texture_arrangement"
+        ]
+      },
+      "hair_or_beard_requirements": {
+        "hair_texture": "not established by this identity record",
+        "density": "not established by this identity record",
+        "length": "regional qualitative requirements only; see construction profile"
+      },
+      "conditional_suitability": {
+        "status": "not_established",
+        "claims": [],
+        "reason": "No universal face-shape or percentage prescription; assess the stated regional construction and the individual’s observed growth/length."
+      },
+      "practical_limitations": [],
+      "barber_or_trimming_instructions": [],
+      "daily_styling_and_maintenance": [],
+      "relevant_alternatives": [],
+      "supporting_evidence": [
+        {
+          "kind": "external",
+          "reference": "https://wahlusa.com/how-to/haircutting/mens-haircuts/caesar",
+          "locator": "Existing linked construction/practical source; source-specific claims remain limited."
+        }
+      ],
+      "knowledge_eligibility": {
+        "status": "draft",
+        "customer_eligible": false,
+        "note": "Draft knowledge; not customer-eligible."
+      },
+      "visual_collection_requirements": {
+        "target_views": [
+          "front",
+          "left profile",
+          "right profile",
+          "rear/nape"
+        ],
+        "visible_characteristics": "compact forward top with a distinct straight forward fringe; keep distinction from textured crop visible"
+      },
+      "identity_aliases": [],
+      "batch_visual_reference": {
+        "metadata_key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/metadata.json",
+        "generated_asset_status": "draft_internal_review",
+        "professional_construction_review": "pending",
+        "usage_rights_clearance": "pending",
+        "customer_eligible": false,
+        "is_rankable": false
+      },
+      "identity_note": "Displayed as existing canonical Caesar (hair-caesar). The request label Caesar Cut is not added as a canonical alias.",
+      "da05a_prepared_information": {
+        "construction": "Existing Caesar identity has a compact top directed forward into a defined fringe; fringe is the differentiating visible feature. Sides/back may vary; nape transition is not established in the candidate record.",
+        "variations": "Wahl documents longer/messier Caesar examples; no variant is represented as universal.",
+        "practical": "Observe relaxed dry fall, natural front direction and requested fringe edge. Coarse direction or length labels alone do not establish feasibility.",
+        "observations": [
+          "dry front fall and natural direction",
+          "front cowlick behavior",
+          "requested fringe length and edge",
+          "side and nape transition preference"
+        ],
+        "unknown": [
+          "hair texture",
+          "density",
+          "specific lengths",
+          "nape transition",
+          "individual feasibility"
+        ],
+        "sources": [
+          {
+            "url": "https://wahlusa.com/how-to/haircutting/mens-haircuts/caesar",
+            "support": "Short sides/back with top directed forward and fringe emphasized; source examples include variations, not universal lengths."
+          }
+        ],
+        "review": [
+          "Confirm forward top and fringe construction are recognizably Caesar.",
+          "Confirm side/back interpretation and any visible transition are not overstated by the draft identity."
+        ],
+        "evidence_status": "source-backed descriptive examples with source-specific limits",
+        "professional_judgment": "pending",
+        "rights_clearance": "pending",
+        "customer_use": "not enabled; draft only"
+      }
+    },
+    {
+      "record_id": "adi02-light-stubble",
+      "reference_title": "Light stubble",
+      "category": "beard",
+      "canonical_knowledge_identity": "grooming-light-stubble",
+      "knowledge_document": {
+        "doc_id": "term-grooming-light-stubble",
+        "doc_type": "term",
+        "entity_kind": "grooming",
+        "status": "draft",
+        "version": 1,
+        "language": "en",
+        "provenance": {
+          "source": "K8A.1 curated draft grooming construction records; see individual claim evidence",
+          "source_type": "INFERRED",
+          "confidence": null
+        },
+        "canonical_id": "grooming-light-stubble",
+        "payload": {
+          "style": "Light stubble",
+          "name": "Light stubble",
+          "catalog_batch": "grooming-k8a1",
+          "catalog_classification": "named_variation",
+          "profile": {
+            "family": "stubble",
+            "construction_class": "trimmed",
+            "construction": {
+              "regions": {
+                "overall": {
+                  "coverage": "full",
+                  "length": "stubble"
+                }
+              },
+              "edge": "natural"
+            },
+            "variation_axes": [
+              "length",
+              "edge"
+            ],
+            "claim_references": [
+              {
+                "doc_id": "rule-grooming-stubble-construction",
+                "revision": 1,
+                "claim_id": "stubble-family-construction",
+                "role": "construction",
+                "essential": true
+              }
+            ]
+          },
+          "construction_notes": "Short conservative stubble around 1-2 mm in the reviewed guides.",
+          "variant_of": {
+            "canonical_id": "grooming-stubble",
+            "revision": 1
+          }
+        }
+      },
+      "structured_attributes": {
+        "family": "stubble",
+        "construction_class": "trimmed",
+        "construction": {
+          "regions": {
+            "overall": {
+              "coverage": "full",
+              "length": "stubble"
+            }
+          },
+          "edge": "natural"
+        },
+        "variation_axes": [
+          "length",
+          "edge"
+        ]
+      },
+      "hair_or_beard_requirements": {
+        "growth_pattern": "not established by this identity record",
+        "density": "not established by this identity record",
+        "regional_coverage": "see construction profile"
+      },
+      "conditional_suitability": {
+        "status": "not_established",
+        "claims": [],
+        "reason": "No universal face-shape or percentage prescription; assess the stated regional construction and the individual’s observed growth/length."
+      },
+      "practical_limitations": [],
+      "barber_or_trimming_instructions": [],
+      "daily_styling_and_maintenance": [],
+      "relevant_alternatives": [],
+      "supporting_evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.philips.co.uk/c-e/mens-grooming-blog/beard-styles/how-to-grow-designer-stubble",
+          "locator": "Existing linked construction/practical source; source-specific claims remain limited."
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.jonnythebarber.com/blog/stubble-beard/",
+          "locator": "Existing linked construction/practical source; source-specific claims remain limited."
+        }
+      ],
+      "knowledge_eligibility": {
+        "status": "draft",
+        "customer_eligible": false,
+        "note": "Draft knowledge; not customer-eligible."
+      },
+      "visual_collection_requirements": {
+        "target_views": [
+          "front",
+          "left three-quarter",
+          "right three-quarter",
+          "left profile",
+          "right profile"
+        ],
+        "visible_characteristics": "short even visible stubble with natural edge; show cheek, jaw, chin and moustache region"
+      },
+      "identity_note": "Existing named variant; preserve canonical identity and variant_of relationship.",
+      "identity_aliases": [],
+      "batch_visual_reference": {
+        "metadata_key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/metadata.json",
+        "generated_asset_status": "draft_internal_review",
+        "professional_construction_review": "pending",
+        "usage_rights_clearance": "pending",
+        "customer_eligible": false,
+        "is_rankable": false
+      },
+      "da05a_prepared_information": {
+        "construction": "Existing draft describes overall stubble coverage with a natural edge. Display image is a synthetic example, not evidence of a person’s actual growth.",
+        "variations": "Stubble labels and length bands vary by source. The cited light-stubble 1–2 mm is source-specific and is not a universal requirement.",
+        "practical": "Regional growth varies; any trimming/edge choice must use observed customer coverage and preferences. No growth forecast or universal maintenance schedule is supported.",
+        "observations": [
+          "current cheek, moustache, chin and neck coverage by region",
+          "left/right differences",
+          "preferred natural edge versus deliberate outline",
+          "protected regions"
+        ],
+        "unknown": [
+          "growth pattern",
+          "density",
+          "coverage thresholds",
+          "growth forecast",
+          "maintenance duration"
+        ],
+        "sources": [
+          {
+            "url": "https://www.philips.co.uk/c-e/mens-grooming-blog/beard-styles/how-to-grow-designer-stubble",
+            "support": "Stubble appearance and regional growth considerations; product guidance is not universal."
+          },
+          {
+            "url": "https://www.jonnythebarber.com/blog/stubble-beard/",
+            "support": "Barber-authored source-specific light-stubble example and natural cheek-edge guidance; cited length is not a universal threshold."
+          }
+        ],
+        "review": [
+          "Confirm stubble density and natural edge are shown consistently across front and profiles.",
+          "Confirm the neckline view does not imply an unsupported universal boundary."
+        ],
+        "evidence_status": "source-backed descriptive examples with source-specific limits",
+        "professional_judgment": "pending",
+        "rights_clearance": "pending",
+        "customer_use": "not enabled; draft only"
+      }
+    },
+    {
+      "record_id": "adi02-full-beard",
+      "reference_title": "Full beard",
+      "category": "beard",
+      "canonical_knowledge_identity": "grooming-full-beard",
+      "knowledge_document": {
+        "canonical_id": "grooming-full-beard",
+        "claims": [
+          {
+            "applicability": {
+              "scope": "Scope to the described style construction and the cited source section."
+            },
+            "claim_id": "draft-ke7-upd-full-beard",
+            "claim_type": "construction",
+            "evidence": [
+              {
+                "kind": "external",
+                "locator": "about the full beard; growing a full beard",
+                "reference": "https://www.beards.org/full_beard.php"
+              }
+            ],
+            "limitations": [],
+            "statement": "A full beard is the full-coverage beard form; reviewed references allow natural, rounded, squared and long variations rather than one fixed outline.",
+            "support": "supported",
+            "uncertainty": "Exact outline, length and suitability vary; no universal measurement is established."
+          }
+        ],
+        "doc_id": "term-grooming-full-beard",
+        "doc_type": "term",
+        "entity_kind": "grooming",
+        "language": "en",
+        "payload": {
+          "catalog_batch": "grooming-k8a1",
+          "catalog_classification": "independent",
+          "name": "Full beard",
+          "profile": {
+            "claim_references": [
+              {
+                "claim_id": "full-beard-family",
+                "doc_id": "rule-grooming-beard-construction",
+                "essential": true,
+                "revision": 1,
+                "role": "construction"
+              }
+            ],
+            "construction": {
+              "outline": "natural",
+              "regions": {
+                "cheeks": {
+                  "coverage": "full",
+                  "length": "medium"
+                },
+                "chin": {
+                  "coverage": "full",
+                  "length": "medium"
+                },
+                "jawline": {
+                  "coverage": "full",
+                  "length": "medium"
+                },
+                "moustache": {
+                  "connection": "connected",
+                  "coverage": "full",
+                  "length": "medium"
+                },
+                "neckline": {
+                  "edge": "natural"
+                },
+                "overall": {
+                  "coverage": "full",
+                  "length": "medium"
+                },
+                "sideburns": {
+                  "connection": "connected"
+                }
+              }
+            },
+            "construction_class": "grown",
+            "family": "full_beard",
+            "variation_axes": [
+              "length",
+              "coverage",
+              "edge",
+              "outline"
+            ]
+          },
+          "style": "Full beard"
+        },
+        "provenance": {
+          "confidence": null,
+          "source": "K8A.1 curated draft grooming construction records; see individual claim evidence",
+          "source_type": "INFERRED"
+        },
+        "status": "draft",
+        "version": 1
+      },
+      "structured_attributes": {
+        "family": "full_beard",
+        "construction_class": "grown",
+        "construction": {
+          "outline": "natural",
+          "regions": {
+            "cheeks": {
+              "coverage": "full",
+              "length": "medium"
+            },
+            "chin": {
+              "coverage": "full",
+              "length": "medium"
+            },
+            "jawline": {
+              "coverage": "full",
+              "length": "medium"
+            },
+            "moustache": {
+              "connection": "connected",
+              "coverage": "full",
+              "length": "medium"
+            },
+            "neckline": {
+              "edge": "natural"
+            },
+            "overall": {
+              "coverage": "full",
+              "length": "medium"
+            },
+            "sideburns": {
+              "connection": "connected"
+            }
+          }
+        },
+        "variation_axes": [
+          "length",
+          "coverage",
+          "edge",
+          "outline"
+        ]
+      },
+      "hair_or_beard_requirements": {
+        "growth_pattern": "not established by this identity record",
+        "density": "not established by this identity record",
+        "regional_coverage": "see construction profile"
+      },
+      "conditional_suitability": {
+        "status": "not_established",
+        "claims": [],
+        "reason": "No universal face-shape or percentage prescription; assess the stated regional construction and the individual’s observed growth/length."
+      },
+      "practical_limitations": [],
+      "barber_or_trimming_instructions": [
+        "A full beard is the full-coverage beard form; reviewed references allow natural, rounded, squared and long variations rather than one fixed outline."
+      ],
+      "daily_styling_and_maintenance": [],
+      "relevant_alternatives": [],
+      "supporting_evidence": [
+        {
+          "kind": "external",
+          "locator": "about the full beard; growing a full beard",
+          "reference": "https://www.beards.org/full_beard.php"
+        }
+      ],
+      "knowledge_eligibility": {
+        "status": "draft",
+        "customer_eligible": false,
+        "note": "Draft knowledge; not customer-eligible."
+      },
+      "visual_collection_requirements": {
+        "target_views": [
+          "front",
+          "left three-quarter",
+          "right three-quarter",
+          "left profile",
+          "right profile"
+        ],
+        "visible_characteristics": "full cheek, jaw and chin coverage; show natural outline and moustache connection"
+      },
+      "identity_aliases": [],
+      "batch_visual_reference": {
+        "metadata_key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/metadata.json",
+        "generated_asset_status": "draft_internal_review",
+        "professional_construction_review": "pending",
+        "usage_rights_clearance": "pending",
+        "customer_eligible": false,
+        "is_rankable": false
+      },
+      "da05a_prepared_information": {
+        "construction": "Existing draft describes full cheek, jaw and chin coverage, connected moustache and sideburn connection; natural neckline/outline are retained as a draft example.",
+        "variations": "Existing evidence permits natural, rounded, squared and longer outlines; the image shows one natural outline only.",
+        "practical": "Assess actual regional coverage and connection on both sides. Do not infer future growth or use the image as a density threshold.",
+        "observations": [
+          "cheek, jaw, chin and moustache coverage by region",
+          "sideburn and moustache connections",
+          "left/right differences",
+          "protected regions and desired outline",
+          "neckline preference"
+        ],
+        "unknown": [
+          "growth pattern",
+          "density",
+          "future coverage",
+          "growth time",
+          "maintenance duration"
+        ],
+        "sources": [
+          {
+            "url": "https://www.beards.org/full_beard.php",
+            "support": "Full beard construction and natural cheek-line context; no individual growth guarantee."
+          },
+          {
+            "url": "https://www.beards.org/cheek.php",
+            "support": "Individual cheek-line variation and conservative boundary handling; no universal outline."
+          }
+        ],
+        "review": [
+          "Confirm cheek, jaw, chin and moustache connection constitute the intended Full Beard example.",
+          "Confirm the lower outline and neckline remain a depiction, not a universal trimming instruction."
+        ],
+        "evidence_status": "source-backed descriptive examples with source-specific limits",
+        "professional_judgment": "pending",
+        "rights_clearance": "pending",
+        "customer_use": "not enabled; draft only"
+      }
+    }
+  ],
+  "shared_limits": [
+    "Existing FFO terms remain version 1 drafts; this package does not modify or promote the corpus.",
+    "Hair texture, density and growth direction remain unknown where the source record says not established.",
+    "No universal length, guard number, growth forecast, suitability threshold, or maintenance interval is added.",
+    "Visual assets are synthetic AI-generated references, not professional evidence or photographs.",
+    "Professional construction review, usage-rights clearance, and publication/release authorization remain pending."
+  ],
+  "visual_review": {
+    "internal_visual_review": "All 20 images inspected. Candidate angle sets retain the stated broad construction and neutral studio treatment. Internal inspection is not professional approval.",
+    "review_note": "Light Stubble shows visibly lighter front coverage than in its profiles; regional coverage may vary, but cross-view continuity requires qualified review.",
+    "professional_construction_review": "pending",
+    "image_usage_rights_clearance": "pending",
+    "publication_authorization": "pending"
+  }
+}

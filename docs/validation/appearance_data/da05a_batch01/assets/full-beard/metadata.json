@@ -1,0 +1,142 @@
+{
+  "format": "fansivibe-adi03a-generated-reference/2",
+  "canonical_id": "grooming-full-beard",
+  "canonical_doc_id": "term-grooming-full-beard",
+  "style_name": "Full Beard",
+  "version": "DA-05A batch 1 draft candidate; existing FFO document version 1",
+  "status": "draft",
+  "customer_eligible": false,
+  "generated_at": "2027-01-01",
+  "provider": "Codex built-in image_gen",
+  "model": "not exposed by generation tool",
+  "origin": "AI-generated synthetic illustration",
+  "rights": {
+    "internal_use": "draft internal review only",
+    "publication": "pending",
+    "training": "pending",
+    "professional_accuracy_review": "pending",
+    "disclosure_required": "identify as AI-generated synthetic reference"
+  },
+  "views": [
+    {
+      "view_role": "front",
+      "display_order": 1,
+      "is_primary": true,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/originals/front.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2229524,
+        "sha256": "ad0564a69da6b6ed70b314472f76a2dcaa35d7ec16199f09ab6249a02cac5b4c"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/front.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 121554,
+        "sha256": "c08b732212c3c2ef567a3478cdc43a4a18190146fbb1bdb1f9ee7143c6ef0086"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/thumbnails/front.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 13004,
+        "sha256": "666353e2dd3ecd405efcd4e734e69d7dc51cc71aec9334aaadc331cc5620dbbd"
+      },
+      "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/grooming-full-beard/views/front"
+    },
+    {
+      "view_role": "left",
+      "display_order": 2,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/originals/left.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2442042,
+        "sha256": "3dba8ba2aadd648ab449c1181dcdce4e17ef818d97c2783867cd0f969d627ddc"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/left.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 159780,
+        "sha256": "84794e96d0b19275469290ded2d96beac13b41018f9c7a063996480d63deb859"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/thumbnails/left.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 16270,
+        "sha256": "1909d3b6d0519c724490831a8e9d28ad99eda98898bf2a91eadad1be1583764a"
+      },
+      "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/grooming-full-beard/views/left"
+    },
+    {
+      "view_role": "right",
+      "display_order": 3,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/originals/right.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2418607,
+        "sha256": "4722dcb0c50c3a06c59b4de2bfdb6c890d2ef644b8331137c0f6a77ccf93d533"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/right.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 157240,
+        "sha256": "3537a5f6d6c4a1b045ac82bbd7083b4195bc253e4a62013e16f97b9d93161d6e"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/thumbnails/right.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 15654,
+        "sha256": "a461c60e25871193cac6c34d509f7bd21aa10ee40800d8071876edeb4197f0a0"
+      },
+      "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/grooming-full-beard/views/right"
+    },
+    {
+      "view_role": "neckline",
+      "display_order": 4,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/originals/neckline.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2258098,
+        "sha256": "28964a6b4fd32c7a5c05013db39e67b7d65f7be2ce5d2b15fdc680948b11aa48"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/neckline.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 130536,
+        "sha256": "9f6a69cf93cb89832afec9f5490c80ad6275278f865c28e149faa99b72c28860"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/thumbnails/neckline.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 14306,
+        "sha256": "44be9cdbe6dba4170a8975e890299453df3cf655bca1af580ef05eb8bc182bc0"
+      },
+      "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/grooming-full-beard/views/neckline"
+    }
+  ]
+}

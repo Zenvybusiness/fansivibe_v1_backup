@@ -1,0 +1,143 @@
+{
+  "format": "fansivibe-adi03a-generated-reference/2",
+  "canonical_id": "hair-classic-slick-back",
+  "canonical_doc_id": "term-hair-classic-slick-back",
+  "canonical_doc_version": 1,
+  "style_name": "Classic Slick Back",
+  "status": "draft",
+  "customer_eligible": false,
+  "is_rankable": false,
+  "generated_at": "2027-01-01",
+  "provider": "Codex built-in image_gen",
+  "model": "not exposed by generation tool",
+  "origin": "AI-generated synthetic illustration",
+  "rights": {
+    "internal_use": "draft internal review only",
+    "publication": "pending",
+    "training": "pending",
+    "professional_accuracy_review": "pending",
+    "customer_disclosure": "identify as AI-generated synthetic reference"
+  },
+  "views": [
+    {
+      "view_role": "front",
+      "display_order": 1,
+      "is_primary": true,
+      "original": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-slick-back/originals/front.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 1975331,
+        "sha256": "ce0a83fea36b4e8436680c9516d3317ae930b3c1d13385702f39966c7ee0dd65"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-slick-back/front.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 70674,
+        "sha256": "6766a851af2251b0df3d5e2201aec9e88486846d03fd969614579db59e59d8f5"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-slick-back/thumbnails/front.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 8716,
+        "sha256": "4ee9e4f5fb5f84ff4baad7f3f4bed1e2ad323b4ecb2dd6d9d335a30bb23ec6c1"
+      },
+      "generation_brief_ref": "DA05C_BATCH03_GENERATION_BRIEFS.json#/candidates/hair-classic-slick-back/views/front"
+    },
+    {
+      "view_role": "left",
+      "display_order": 2,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-slick-back/originals/left.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2069791,
+        "sha256": "0353975e46229a234dca712a269c457667a75b9354adae343da9bb630376521d"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-slick-back/left.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 86392,
+        "sha256": "580bd7fad1897a1bd37684650758db038cb9d1990b6104211bf984e393a8feaf"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-slick-back/thumbnails/left.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 10562,
+        "sha256": "1477c0961a2d3f4e8f40a6184f020acf08830628e980b51d3d93424f6ccae37b"
+      },
+      "generation_brief_ref": "DA05C_BATCH03_GENERATION_BRIEFS.json#/candidates/hair-classic-slick-back/views/left"
+    },
+    {
+      "view_role": "right",
+      "display_order": 3,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-slick-back/originals/right.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2064348,
+        "sha256": "f42c65e51a4700c118b770f4630a1898e3d1a2ae1b8b0d9152bba1a0a76b614e"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-slick-back/right.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 91602,
+        "sha256": "35d15b26824ab3a7c5a7d2890868d78d1082b4cb76bed968c4d419825f36896b"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-slick-back/thumbnails/right.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 10866,
+        "sha256": "30bbbbb5ac57eb20341923c03d33cef611f42e3bf9d7fc422ae0f446b8db7e6a"
+      },
+      "generation_brief_ref": "DA05C_BATCH03_GENERATION_BRIEFS.json#/candidates/hair-classic-slick-back/views/right"
+    },
+    {
+      "view_role": "back",
+      "display_order": 4,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-slick-back/originals/back.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2233118,
+        "sha256": "4d0095f7be5e08640cb6f049b83c477470f4fe8ddf054629551395fd3861b768"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-slick-back/back.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 120610,
+        "sha256": "de192dea2e5e4e729aacee28b8ad8c82187ea4d9e3864f8adfd4e6737890214e"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-slick-back/thumbnails/back.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 13220,
+        "sha256": "874df61df4153dc3b27d18c159db4a17718d9c3c57c42d39526dd866e2dd2d60"
+      },
+      "generation_brief_ref": "DA05C_BATCH03_GENERATION_BRIEFS.json#/candidates/hair-classic-slick-back/views/back"
+    }
+  ]
+}

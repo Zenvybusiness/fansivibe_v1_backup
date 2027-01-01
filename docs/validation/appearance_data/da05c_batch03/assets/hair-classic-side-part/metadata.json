@@ -1,0 +1,143 @@
+{
+  "format": "fansivibe-adi03a-generated-reference/2",
+  "canonical_id": "hair-classic-side-part",
+  "canonical_doc_id": "term-hair-classic-side-part",
+  "canonical_doc_version": 1,
+  "style_name": "Classic Side Part",
+  "status": "draft",
+  "customer_eligible": false,
+  "is_rankable": false,
+  "generated_at": "2027-01-01",
+  "provider": "Codex built-in image_gen",
+  "model": "not exposed by generation tool",
+  "origin": "AI-generated synthetic illustration",
+  "rights": {
+    "internal_use": "draft internal review only",
+    "publication": "pending",
+    "training": "pending",
+    "professional_accuracy_review": "pending",
+    "customer_disclosure": "identify as AI-generated synthetic reference"
+  },
+  "views": [
+    {
+      "view_role": "front",
+      "display_order": 1,
+      "is_primary": true,
+      "original": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-side-part/originals/front.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2034535,
+        "sha256": "aee57e61cf3ec82f1fc26e4cce5ea847720b6b5bb9152c7d409a68e94db37ecd"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-side-part/front.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 75814,
+        "sha256": "f7128357a22e6b8f9d915d314b174dfbce6e9887c44578558a368e45de8077dc"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-side-part/thumbnails/front.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 8762,
+        "sha256": "9e81a0a7f4735bd3bfd06d8721cd1b1e5fa0fc3c87a7909ed357cab5ed8ae674"
+      },
+      "generation_brief_ref": "DA05C_BATCH03_GENERATION_BRIEFS.json#/candidates/hair-classic-side-part/views/front"
+    },
+    {
+      "view_role": "left",
+      "display_order": 2,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-side-part/originals/left.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2165925,
+        "sha256": "57e71b7cad53670bb764b7b00480e44af4d7da4bd9fb7c82f60de7d0e6f773da"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-side-part/left.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 98246,
+        "sha256": "c8b416aba947652e0cea8c3b722c3a508496c810533d980c28b3ee20765737be"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-side-part/thumbnails/left.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 11336,
+        "sha256": "6941d05d14583575ba99307ef69759e677b130793646fd2067db31829c67c964"
+      },
+      "generation_brief_ref": "DA05C_BATCH03_GENERATION_BRIEFS.json#/candidates/hair-classic-side-part/views/left"
+    },
+    {
+      "view_role": "right",
+      "display_order": 3,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-side-part/originals/right.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2173202,
+        "sha256": "1029d34a586b1942436c31e1fbda6236f05e7294ed76bb38e6002d2b0b03faf7"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-side-part/right.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 96156,
+        "sha256": "d5072da452a2199fe92f62162ebedebbf9be79ee5b5441865ded84a1e0d3147e"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-side-part/thumbnails/right.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 11520,
+        "sha256": "7943bfe19cfa2be06c71bc33b2c7d824efe07bcd4f859cbc22b2b63d587af8d5"
+      },
+      "generation_brief_ref": "DA05C_BATCH03_GENERATION_BRIEFS.json#/candidates/hair-classic-side-part/views/right"
+    },
+    {
+      "view_role": "back",
+      "display_order": 4,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-side-part/originals/back.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2166626,
+        "sha256": "a2ce23ed0efe09b9e2a7158b30e1bc6b6a8750cc53ccdd3b7bd83748ebdba742"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-side-part/back.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 111650,
+        "sha256": "aa42d327226b6ec7ce340050aef67da1530e56351f3c9784adbb4170a56e1240"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-side-part/thumbnails/back.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 12186,
+        "sha256": "43449a0168c39c9118d1bb7e5fea3d17da9f34369fc2ba9cd290fb70ec7e6126"
+      },
+      "generation_brief_ref": "DA05C_BATCH03_GENERATION_BRIEFS.json#/candidates/hair-classic-side-part/views/back"
+    }
+  ]
+}

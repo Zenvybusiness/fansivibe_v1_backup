@@ -1,0 +1,132 @@
+{
+  "format": "fansivibe-da05c-generation-briefs/1",
+  "provider": "Codex built-in image_gen",
+  "model": "not exposed by generation tool",
+  "prompt_capture_level": "per-view prompt brief and reference-image path retained; provider does not expose model/version or seed",
+  "candidates": {
+    "hair-classic-slick-back": {
+      "display_name": "Classic Slick Back",
+      "front_prompt_brief": "Top is directed backward. The existing cited example keeps the greatest reach at the front and blends toward the back; side transition is variable.; single square front view, faceless adult mannequin, neutral cream studio, soft even light, dark natural brown realistic hair, complete head and upper neckline, no text or props.",
+      "referenced_image_for_other_views": "assets/hair-classic-slick-back/originals/front.png",
+      "views": {
+        "front": {
+          "view_role": "front",
+          "camera_direction": "straight front, eye-level",
+          "construction_brief": "Top is directed backward. The existing cited example keeps the greatest reach at the front and blends toward the back; side transition is variable.",
+          "asset_key": "assets/hair-classic-slick-back/originals/front.png"
+        },
+        "left": {
+          "view_role": "left",
+          "camera_direction": "true anatomical left profile; face to screen-right",
+          "construction_brief": "Top is directed backward. The existing cited example keeps the greatest reach at the front and blends toward the back; side transition is variable.",
+          "asset_key": "assets/hair-classic-slick-back/originals/left.png"
+        },
+        "right": {
+          "view_role": "right",
+          "camera_direction": "true anatomical right profile; face to screen-left",
+          "construction_brief": "Top is directed backward. The existing cited example keeps the greatest reach at the front and blends toward the back; side transition is variable.",
+          "asset_key": "assets/hair-classic-slick-back/originals/right.png"
+        },
+        "back": {
+          "view_role": "back",
+          "camera_direction": "straight rear, camera centered behind",
+          "construction_brief": "Top is directed backward. The existing cited example keeps the greatest reach at the front and blends toward the back; side transition is variable.",
+          "asset_key": "assets/hair-classic-slick-back/originals/back.png"
+        }
+      }
+    },
+    "hair-middle-part-curtains": {
+      "display_name": "Middle-part Curtains",
+      "front_prompt_brief": "Central opening with two defined fringe panels; existing draft construction distinguishes shorter inner front sections and longer outer sections.; single square front view, faceless adult mannequin, neutral cream studio, soft even light, dark natural brown realistic hair, complete head and upper neckline, no text or props.",
+      "referenced_image_for_other_views": "assets/hair-middle-part-curtains/originals/front.png",
+      "views": {
+        "front": {
+          "view_role": "front",
+          "camera_direction": "straight front, eye-level",
+          "construction_brief": "Central opening with two defined fringe panels; existing draft construction distinguishes shorter inner front sections and longer outer sections.",
+          "asset_key": "assets/hair-middle-part-curtains/originals/front.png"
+        },
+        "left": {
+          "view_role": "left",
+          "camera_direction": "true anatomical left profile; face to screen-right",
+          "construction_brief": "Central opening with two defined fringe panels; existing draft construction distinguishes shorter inner front sections and longer outer sections.",
+          "asset_key": "assets/hair-middle-part-curtains/originals/left.png"
+        },
+        "right": {
+          "view_role": "right",
+          "camera_direction": "true anatomical right profile; face to screen-left",
+          "construction_brief": "Central opening with two defined fringe panels; existing draft construction distinguishes shorter inner front sections and longer outer sections.",
+          "asset_key": "assets/hair-middle-part-curtains/originals/right.png"
+        },
+        "back": {
+          "view_role": "back",
+          "camera_direction": "straight rear, camera centered behind",
+          "construction_brief": "Central opening with two defined fringe panels; existing draft construction distinguishes shorter inner front sections and longer outer sections.",
+          "asset_key": "assets/hair-middle-part-curtains/originals/back.png"
+        }
+      }
+    },
+    "hair-bro-flow": {
+      "display_name": "Bro Flow",
+      "front_prompt_brief": "Layered loose sideward/backward movement with retained side and rear length. Transitions and length vary; this is not simply a uniform grown-out shape.; single square front view, faceless adult mannequin, neutral cream studio, soft even light, dark natural brown realistic hair, complete head and upper neckline, no text or props.",
+      "referenced_image_for_other_views": "assets/hair-bro-flow/originals/front.png",
+      "views": {
+        "front": {
+          "view_role": "front",
+          "camera_direction": "straight front, eye-level",
+          "construction_brief": "Layered loose sideward/backward movement with retained side and rear length. Transitions and length vary; this is not simply a uniform grown-out shape.",
+          "asset_key": "assets/hair-bro-flow/originals/front.png"
+        },
+        "left": {
+          "view_role": "left",
+          "camera_direction": "true anatomical left profile; face to screen-right",
+          "construction_brief": "Layered loose sideward/backward movement with retained side and rear length. Transitions and length vary; this is not simply a uniform grown-out shape.",
+          "asset_key": "assets/hair-bro-flow/originals/left.png"
+        },
+        "right": {
+          "view_role": "right",
+          "camera_direction": "true anatomical right profile; face to screen-left",
+          "construction_brief": "Layered loose sideward/backward movement with retained side and rear length. Transitions and length vary; this is not simply a uniform grown-out shape.",
+          "asset_key": "assets/hair-bro-flow/originals/right.png"
+        },
+        "back": {
+          "view_role": "back",
+          "camera_direction": "straight rear, camera centered behind",
+          "construction_brief": "Layered loose sideward/backward movement with retained side and rear length. Transitions and length vary; this is not simply a uniform grown-out shape.",
+          "asset_key": "assets/hair-bro-flow/originals/back.png"
+        }
+      }
+    },
+    "hair-classic-side-part": {
+      "display_name": "Classic Side Part",
+      "front_prompt_brief": "Natural side part with retained front/top swept across and shorter sides/back in one documented tapered build.; single square front view, faceless adult mannequin, neutral cream studio, soft even light, dark natural brown realistic hair, complete head and upper neckline, no text or props.",
+      "referenced_image_for_other_views": "assets/hair-classic-side-part/originals/front.png",
+      "views": {
+        "front": {
+          "view_role": "front",
+          "camera_direction": "straight front, eye-level",
+          "construction_brief": "Natural side part with retained front/top swept across and shorter sides/back in one documented tapered build.",
+          "asset_key": "assets/hair-classic-side-part/originals/front.png"
+        },
+        "left": {
+          "view_role": "left",
+          "camera_direction": "true anatomical left profile; face to screen-right",
+          "construction_brief": "Natural side part with retained front/top swept across and shorter sides/back in one documented tapered build.",
+          "asset_key": "assets/hair-classic-side-part/originals/left.png"
+        },
+        "right": {
+          "view_role": "right",
+          "camera_direction": "true anatomical right profile; face to screen-left",
+          "construction_brief": "Natural side part with retained front/top swept across and shorter sides/back in one documented tapered build.",
+          "asset_key": "assets/hair-classic-side-part/originals/right.png"
+        },
+        "back": {
+          "view_role": "back",
+          "camera_direction": "straight rear, camera centered behind",
+          "construction_brief": "Natural side part with retained front/top swept across and shorter sides/back in one documented tapered build.",
+          "asset_key": "assets/hair-classic-side-part/originals/back.png"
+        }
+      }
+    }
+  }
+}

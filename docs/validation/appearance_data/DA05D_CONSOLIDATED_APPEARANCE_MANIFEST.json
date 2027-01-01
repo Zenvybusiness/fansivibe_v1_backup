@@ -1,0 +1,2750 @@
+{
+  "artifact": "DA05D_CONSOLIDATED_APPEARANCE_MANIFEST",
+  "version": 1,
+  "baseline_commit": "6af9132bd684e8a48f4f2727f9e4b1b253086ddc",
+  "merged_corpus_document_count": 1011,
+  "candidate_count": 14,
+  "complete_four_view_set_count": 14,
+  "display_image_count": 56,
+  "held_candidates": [
+    {
+      "requested_label": "Curly Taper",
+      "canonical_id": null,
+      "status": "held",
+      "reason": "No exact canonical identity in the current merged corpus; no candidate record or visuals."
+    }
+  ],
+  "asset_byte_totals": {
+    "display_webp": 5865918,
+    "thumbnail_webp": 617962,
+    "per_view_master_png": 120688786,
+    "reference_sheet_master_png": 4459865,
+    "all": 131632531
+  },
+  "storage_classes": {
+    "display_webp": "1024x1024",
+    "thumbnail_webp": "384x384",
+    "master_png": "1254x1254 per-view masters plus two V2 2x2 sheet masters"
+  },
+  "candidates": [
+    {
+      "record_id": "adi02-balbo",
+      "display_name": "Balbo",
+      "category": "beard",
+      "canonical_id": "grooming-balbo-beard",
+      "knowledge": {
+        "doc_id": "term-grooming-balbo-beard",
+        "merged_version": 1,
+        "merged_status": "draft",
+        "declared_package_version": 1,
+        "version_match": true,
+        "provenance": {
+          "confidence": null,
+          "source": "K8A.1 curated draft grooming construction records; see individual claim evidence",
+          "source_type": "INFERRED"
+        },
+        "schema_validated_in_merged_corpus": true
+      },
+      "source_evidence": [
+        {
+          "url": "https://www.beards.org/balbo.php",
+          "support": "Existing FFO evidence; Balbo is a goatee/moustache variation with separated components and inverted-T-like chin; source notes a moustache-omitted variant."
+        }
+      ],
+      "source_package_ref": "docs/validation/appearance_data/da05b_batch02/DA05B_BATCH02_DRAFT_PACKAGE.json",
+      "practical_information_refs": [
+        "docs/validation/appearance_data/da05b_batch02/DA05B_BATCH02_DRAFT_PACKAGE.json"
+      ],
+      "view_order": [
+        "front",
+        "left",
+        "right",
+        "neckline"
+      ],
+      "views": [
+        {
+          "role": "front",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/front.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 89632,
+            "sha256": "46cd2cb2f9a8ab3bd16e3bb300874b24dcde68f066361a13a29ed07a39e113ff"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/thumbnails/front.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 9530,
+            "sha256": "b3d7d1850816da511481cc287c1f2a649f7be1c46b542d4d7e17ed3da637cd9b"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/originals/front.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2059057,
+            "sha256": "e94712e7dc9def0c6ab01102bb3a6522e3a0f80d4206a36550ac805ebd40df9e"
+          },
+          "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/grooming-balbo-beard/views/front"
+        },
+        {
+          "role": "left",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/left.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 131896,
+            "sha256": "2b84d3365a7aa3fbce9f3035bf13f0a7ffcd6c8b4f0a476c9de2883e7290f20d"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/thumbnails/left.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 13158,
+            "sha256": "3656695b677d6f88f6e200b3a3d2d8a49594c8b6e89cb1ba8b4915c78aa0e402"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/originals/left.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2293661,
+            "sha256": "9bf7e714f7301b6f1b60851785f8f5f37f9e18130825a7f97e6654d3b2d0879a"
+          },
+          "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/grooming-balbo-beard/views/left"
+        },
+        {
+          "role": "right",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/right.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 131432,
+            "sha256": "caaeb5e736b431951d51a5334d9d07c5bd7dc5eae1da04134acd94bf77b62295"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/thumbnails/right.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 12914,
+            "sha256": "e8d87126efc33cdb51c09d3c326321eb5cb8cf3de93e07e68d9231f3fb98b098"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/originals/right.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2245047,
+            "sha256": "330c842a60acbad8b0bd862881fe16aaba500f411d8250fa676af70cd3f4df28"
+          },
+          "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/grooming-balbo-beard/views/right"
+        },
+        {
+          "role": "neckline",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/neckline.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 109642,
+            "sha256": "d1a3e24a5957c22df69dd017a6e9834141be46a737e438ebefac943069390dcb"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/thumbnails/neckline.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 12130,
+            "sha256": "9d39c6d8753c79b3079b400d52b293eb47a35473b2e78ca82df708cbb31ed51e"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/originals/neckline.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2164034,
+            "sha256": "dd9639a2dd483120e28fbb5c0129a8cfbded64a0e98fb9afae4319049bf5b258"
+          },
+          "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/grooming-balbo-beard/views/neckline"
+        }
+      ],
+      "additional_master_assets": [],
+      "generation_provenance": {
+        "provider": "Codex built-in image_gen",
+        "model": "not exposed by generation tool",
+        "origin": "AI-generated synthetic illustration",
+        "generated_at": "2027-01-01",
+        "rights": {
+          "internal_use": "draft internal review only",
+          "publication": "pending",
+          "training": "pending",
+          "professional_accuracy_review": "pending",
+          "customer_disclosure": "identify as AI-generated synthetic reference"
+        },
+        "generation_briefs_ref": "docs/validation/appearance_data/da05b_batch02/DA05B_BATCH02_GENERATION_BRIEFS.json"
+      },
+      "lifecycle": "draft",
+      "customer_eligible": false,
+      "is_rankable": false,
+      "professional_construction_review": "pending",
+      "usage_rights_clearance": "pending",
+      "release_authorization": "pending",
+      "ingestion_validation": "draft metadata validated; no catalogue record created"
+    },
+    {
+      "record_id": "adi02-goatee",
+      "display_name": "Classic Goatee",
+      "category": "beard",
+      "canonical_id": "grooming-classic-goatee",
+      "knowledge": {
+        "doc_id": "term-grooming-classic-goatee",
+        "merged_version": 1,
+        "merged_status": "draft",
+        "declared_package_version": 1,
+        "version_match": true,
+        "provenance": {
+          "confidence": null,
+          "source": "K8A.1 curated draft grooming construction records; see individual claim evidence",
+          "source_type": "INFERRED"
+        },
+        "schema_validated_in_merged_corpus": true
+      },
+      "source_evidence": [
+        {
+          "url": "https://www.beardbrand.com/blogs/urbanbeardsman/goatee-styles",
+          "support": "Standard goatee described as chin/soul-patch without moustache; circle beard joins moustache and chin; Van Dyke remains separated. Source acknowledges broad naming variation."
+        },
+        {
+          "url": "https://www.beardedcolonel.co.uk/beard-styles/goatee/",
+          "support": "Existing FFO claim evidence reference; not independently fetched in this pass."
+        }
+      ],
+      "source_package_ref": "docs/validation/appearance_data/da05b_batch02/DA05B_BATCH02_DRAFT_PACKAGE.json",
+      "practical_information_refs": [
+        "docs/validation/appearance_data/da05b_batch02/DA05B_BATCH02_DRAFT_PACKAGE.json"
+      ],
+      "view_order": [
+        "front",
+        "left",
+        "right",
+        "neckline"
+      ],
+      "views": [
+        {
+          "role": "front",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/front.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 71184,
+            "sha256": "cd5425dad4a5d91ca9361a7954da53d15314fc2ade4ebd3d3994075ebbe00271"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/thumbnails/front.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 8140,
+            "sha256": "70eb088c8797dcb6c02448e267c051ed8d96b73d2c5ee2d12395a2187b25b4ff"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/originals/front.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 1965532,
+            "sha256": "0ad3b08dd1017b2a16dede2ed6cafe1801a4545d03be45c2927e415e52736fb1"
+          },
+          "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/grooming-classic-goatee/views/front"
+        },
+        {
+          "role": "left",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/left.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 125940,
+            "sha256": "1e794bc9d842690d8c5e48c638c02868e33d15959466d8d9792c6db84f3fa42a"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/thumbnails/left.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 11886,
+            "sha256": "119e9a78d5bd9b861ba45a9698ac5c1ec671d57ccf3d55586c4219b4944a73e4"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/originals/left.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2253417,
+            "sha256": "b89e6589df3f29da9a5a7ddb3bb54281b184473b08c32554362e5c22ac57c2cc"
+          },
+          "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/grooming-classic-goatee/views/left"
+        },
+        {
+          "role": "right",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/right.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 120932,
+            "sha256": "8736f21cfe73806e9338e7705e910c1b30773ccafb12957b0f3e4f1d4403b38a"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/thumbnails/right.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 11698,
+            "sha256": "1e5d209fbebe742a632dbc0c410d3ab6c14f77049d056a1c37948d9c50b3d965"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/originals/right.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2219682,
+            "sha256": "4a12b6da881819a056a62362f155570ad29d143aceb3b19e6b3719603c39edf5"
+          },
+          "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/grooming-classic-goatee/views/right"
+        },
+        {
+          "role": "neckline",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/neckline.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 91360,
+            "sha256": "9badb17a19a4b072c98f1d4db5c2b8249c973dc8706840536b66ecc3a624014d"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/thumbnails/neckline.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 10354,
+            "sha256": "4ad840ec481276655be5f3d08f18fae75650e5bc2a5c1cebcf2292d85733d6b5"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/originals/neckline.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2055530,
+            "sha256": "e1263286149334499ea80bf471d2309e683674f9346e5771e4b455261ade9ded"
+          },
+          "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/grooming-classic-goatee/views/neckline"
+        }
+      ],
+      "additional_master_assets": [],
+      "generation_provenance": {
+        "provider": "Codex built-in image_gen",
+        "model": "not exposed by generation tool",
+        "origin": "AI-generated synthetic illustration",
+        "generated_at": "2027-01-01",
+        "rights": {
+          "internal_use": "draft internal review only",
+          "publication": "pending",
+          "training": "pending",
+          "professional_accuracy_review": "pending",
+          "customer_disclosure": "identify as AI-generated synthetic reference"
+        },
+        "generation_briefs_ref": "docs/validation/appearance_data/da05b_batch02/DA05B_BATCH02_GENERATION_BRIEFS.json"
+      },
+      "lifecycle": "draft",
+      "customer_eligible": false,
+      "is_rankable": false,
+      "professional_construction_review": "pending",
+      "usage_rights_clearance": "pending",
+      "release_authorization": "pending",
+      "ingestion_validation": "draft metadata validated; no catalogue record created"
+    },
+    {
+      "record_id": "adi02-full-beard",
+      "display_name": "Full beard",
+      "category": "beard",
+      "canonical_id": "grooming-full-beard",
+      "knowledge": {
+        "doc_id": "term-grooming-full-beard",
+        "merged_version": 1,
+        "merged_status": "draft",
+        "declared_package_version": 1,
+        "version_match": true,
+        "provenance": {
+          "confidence": null,
+          "source": "K8A.1 curated draft grooming construction records; see individual claim evidence",
+          "source_type": "INFERRED"
+        },
+        "schema_validated_in_merged_corpus": true
+      },
+      "source_evidence": [
+        {
+          "kind": "external",
+          "locator": "about the full beard; growing a full beard",
+          "reference": "https://www.beards.org/full_beard.php"
+        }
+      ],
+      "source_package_ref": "docs/validation/appearance_data/da05a_batch01/DA05A_BATCH01_DRAFT_PACKAGE.json",
+      "practical_information_refs": [
+        "docs/validation/appearance_data/da05a_batch01/DA05A_BATCH01_DRAFT_PACKAGE.json"
+      ],
+      "view_order": [
+        "front",
+        "left",
+        "right",
+        "neckline"
+      ],
+      "views": [
+        {
+          "role": "front",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/front.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 121554,
+            "sha256": "c08b732212c3c2ef567a3478cdc43a4a18190146fbb1bdb1f9ee7143c6ef0086"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/thumbnails/front.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 13004,
+            "sha256": "666353e2dd3ecd405efcd4e734e69d7dc51cc71aec9334aaadc331cc5620dbbd"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/originals/front.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2229524,
+            "sha256": "ad0564a69da6b6ed70b314472f76a2dcaa35d7ec16199f09ab6249a02cac5b4c"
+          },
+          "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/grooming-full-beard/views/front"
+        },
+        {
+          "role": "left",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/left.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 159780,
+            "sha256": "84794e96d0b19275469290ded2d96beac13b41018f9c7a063996480d63deb859"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/thumbnails/left.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 16270,
+            "sha256": "1909d3b6d0519c724490831a8e9d28ad99eda98898bf2a91eadad1be1583764a"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/originals/left.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2442042,
+            "sha256": "3dba8ba2aadd648ab449c1181dcdce4e17ef818d97c2783867cd0f969d627ddc"
+          },
+          "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/grooming-full-beard/views/left"
+        },
+        {
+          "role": "right",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/right.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 157240,
+            "sha256": "3537a5f6d6c4a1b045ac82bbd7083b4195bc253e4a62013e16f97b9d93161d6e"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/thumbnails/right.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 15654,
+            "sha256": "a461c60e25871193cac6c34d509f7bd21aa10ee40800d8071876edeb4197f0a0"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/originals/right.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2418607,
+            "sha256": "4722dcb0c50c3a06c59b4de2bfdb6c890d2ef644b8331137c0f6a77ccf93d533"
+          },
+          "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/grooming-full-beard/views/right"
+        },
+        {
+          "role": "neckline",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/neckline.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 130536,
+            "sha256": "9f6a69cf93cb89832afec9f5490c80ad6275278f865c28e149faa99b72c28860"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/thumbnails/neckline.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 14306,
+            "sha256": "44be9cdbe6dba4170a8975e890299453df3cf655bca1af580ef05eb8bc182bc0"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/full-beard/originals/neckline.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2258098,
+            "sha256": "28964a6b4fd32c7a5c05013db39e67b7d65f7be2ce5d2b15fdc680948b11aa48"
+          },
+          "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/grooming-full-beard/views/neckline"
+        }
+      ],
+      "additional_master_assets": [],
+      "generation_provenance": {
+        "provider": "Codex built-in image_gen",
+        "model": "not exposed by generation tool",
+        "origin": "AI-generated synthetic illustration",
+        "generated_at": "2027-01-01",
+        "rights": {
+          "internal_use": "draft internal review only",
+          "publication": "pending",
+          "training": "pending",
+          "professional_accuracy_review": "pending",
+          "disclosure_required": "identify as AI-generated synthetic reference"
+        },
+        "generation_briefs_ref": "docs/validation/appearance_data/da05a_batch01/DA05A_BATCH01_GENERATION_BRIEFS.json"
+      },
+      "lifecycle": "draft",
+      "customer_eligible": false,
+      "is_rankable": false,
+      "professional_construction_review": "pending",
+      "usage_rights_clearance": "pending",
+      "release_authorization": "pending",
+      "ingestion_validation": "draft metadata validated; no catalogue record created"
+    },
+    {
+      "record_id": "adi02-light-stubble",
+      "display_name": "Light stubble",
+      "category": "beard",
+      "canonical_id": "grooming-light-stubble",
+      "knowledge": {
+        "doc_id": "term-grooming-light-stubble",
+        "merged_version": 1,
+        "merged_status": "draft",
+        "declared_package_version": 1,
+        "version_match": true,
+        "provenance": {
+          "source": "K8A.1 curated draft grooming construction records; see individual claim evidence",
+          "source_type": "INFERRED",
+          "confidence": null
+        },
+        "schema_validated_in_merged_corpus": true
+      },
+      "source_evidence": [
+        {
+          "kind": "external",
+          "reference": "https://www.philips.co.uk/c-e/mens-grooming-blog/beard-styles/how-to-grow-designer-stubble",
+          "locator": "Existing linked construction/practical source; source-specific claims remain limited."
+        },
+        {
+          "kind": "external",
+          "reference": "https://www.jonnythebarber.com/blog/stubble-beard/",
+          "locator": "Existing linked construction/practical source; source-specific claims remain limited."
+        }
+      ],
+      "source_package_ref": "docs/validation/appearance_data/da05a_batch01/DA05A_BATCH01_DRAFT_PACKAGE.json",
+      "practical_information_refs": [
+        "docs/validation/appearance_data/da05a_batch01/DA05A_BATCH01_DRAFT_PACKAGE.json"
+      ],
+      "view_order": [
+        "front",
+        "left",
+        "right",
+        "neckline"
+      ],
+      "views": [
+        {
+          "role": "front",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/front.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 103946,
+            "sha256": "ccda6f3e43916931c650920d3a6433ee6a701f8fd4421a4d0ee9af56eff768d7"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/thumbnails/front.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 10110,
+            "sha256": "5496ce77e2477154c0760dee84ee12ed7c6166aca1c33f5cfce4ca98fad06142"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/originals/front.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2160125,
+            "sha256": "7d32ed60cc25c81234402de86a8e2bc2cd912d5b65d131e591e627c7f10009e9"
+          },
+          "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/grooming-light-stubble/views/front"
+        },
+        {
+          "role": "left",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/left.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 136714,
+            "sha256": "86a2825c45c5c54ef84b8f7ab8d79e351e7134011879da5ef63d3dd93e037df8"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/thumbnails/left.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 12976,
+            "sha256": "4a073cd68bdc1957ab7369b96778f346d4d91b3f4ca099b9cc350f5d32ae7ff2"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/originals/left.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2318918,
+            "sha256": "a5485259c09477201a79b1ef2263e128629bc80cd1135430eda031b8a7586c7f"
+          },
+          "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/grooming-light-stubble/views/left"
+        },
+        {
+          "role": "right",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/right.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 140062,
+            "sha256": "0e0448d1ce4dc58a36f2c98affe8bfbc68726aac47c6218a627a81a238d9fd4c"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/thumbnails/right.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 12766,
+            "sha256": "ee9af928ea392079f215a173f3aa41766214a7f583faf757041f88d6e22d15f8"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/originals/right.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2325943,
+            "sha256": "75952ad1a355247e751b3d833f70cbfe7d20abeeb0b97a10b7b42cefa341348a"
+          },
+          "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/grooming-light-stubble/views/right"
+        },
+        {
+          "role": "neckline",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/neckline.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 124488,
+            "sha256": "eb61cc4bcc51750d6ddde78c563bb4a2af70a253c2b71f86fef1e6fb6498585f"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/thumbnails/neckline.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 11964,
+            "sha256": "644d7d8ab5b3e036f592cf1eee3dfcad79602e4595be3b4bf5014e5d1c1a5719"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/light-stubble/originals/neckline.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2229710,
+            "sha256": "2778c6e733a0f68930f214c55a043126e6833218b50b40ab05825f33c311259e"
+          },
+          "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/grooming-light-stubble/views/neckline"
+        }
+      ],
+      "additional_master_assets": [],
+      "generation_provenance": {
+        "provider": "Codex built-in image_gen",
+        "model": "not exposed by generation tool",
+        "origin": "AI-generated synthetic illustration",
+        "generated_at": "2027-01-01",
+        "rights": {
+          "internal_use": "draft internal review only",
+          "publication": "pending",
+          "training": "pending",
+          "professional_accuracy_review": "pending",
+          "disclosure_required": "identify as AI-generated synthetic reference"
+        },
+        "generation_briefs_ref": "docs/validation/appearance_data/da05a_batch01/DA05A_BATCH01_GENERATION_BRIEFS.json"
+      },
+      "lifecycle": "draft",
+      "customer_eligible": false,
+      "is_rankable": false,
+      "professional_construction_review": "pending",
+      "usage_rights_clearance": "pending",
+      "release_authorization": "pending",
+      "ingestion_validation": "draft metadata validated; no catalogue record created",
+      "visual_review_observation": "Front reads lighter/patchier than the visibly darker side profiles; reviewer to judge whether this regional density difference is representative."
+    },
+    {
+      "record_id": "adi03a-grooming-short-boxed-beard-v2",
+      "display_name": "Short Boxed Beard",
+      "category": "beard",
+      "canonical_id": "grooming-short-boxed-beard",
+      "knowledge": {
+        "doc_id": "term-grooming-short-boxed-beard",
+        "merged_version": 1,
+        "merged_status": "draft",
+        "declared_package_version": 1,
+        "version_match": true,
+        "provenance": {
+          "confidence": null,
+          "source": "K8A.1 curated draft grooming construction records; see individual claim evidence",
+          "source_type": "INFERRED"
+        },
+        "schema_validated_in_merged_corpus": true
+      },
+      "source_evidence": [
+        {
+          "id": "S1",
+          "title": "The French Crop: How to Get It and Style It",
+          "publisher": "CADMEN Academy",
+          "url": "https://academy.cadmen.ca/blogs/b/barber-french-crop-guide",
+          "verification": "opened; forward fringe, variants and styling reviewed",
+          "limitation": "Source measurements/trim interval are examples only."
+        },
+        {
+          "id": "S2",
+          "title": "Textured Crop vs French Crop: What to Ask Your Barber",
+          "publisher": "EMS Barbershop",
+          "url": "https://emsbarbershop.com/textured-crop-vs-french-crop/",
+          "verification": "opened; fringe, cowlick and curl notes reviewed",
+          "limitation": "No personalized suitability inference."
+        },
+        {
+          "id": "S3",
+          "title": "French Crop Haircut: Styles & How to Ask",
+          "publisher": "Jonny the Barber Williamsville",
+          "url": "https://www.jonnythebarber.com/blog/french-crop-haircut/",
+          "verification": "opened; barber guide reviewed",
+          "limitation": "Face-shape claims excluded."
+        },
+        {
+          "id": "S4",
+          "title": "How to Achieve the Short Boxed Beard",
+          "publisher": "Wahl USA",
+          "url": "https://wahlusa.com/how-to/shaving/beard-styles-short-boxed-beard",
+          "verification": "opened; construction and trim steps reviewed",
+          "limitation": "Length and 2–3 times/week upkeep are vendor examples, not candidate requirements."
+        },
+        {
+          "id": "S5",
+          "title": "Long Boxed Beard: How to Trim & Style",
+          "publisher": "Live Bearded",
+          "url": "https://livebearded.com/blogs/do-better/massive-beard-trim-long-boxed-beard-style",
+          "verification": "opened; boxed line example reviewed",
+          "limitation": "Long-beard example; no length or growth interval transferred to short candidate."
+        },
+        {
+          "id": "S6",
+          "title": "The Definitive Guide to Goatee Styles",
+          "publisher": "Beardbrand",
+          "url": "https://www.beardbrand.com/blogs/urbanbeardsman/goatee-styles",
+          "verification": "opened; goatee/Van Dyke distinction reviewed",
+          "limitation": "No aesthetic suitability claim."
+        },
+        {
+          "id": "S7",
+          "title": "How to Trim a Van Dyke Beard Goatee",
+          "publisher": "Wahl USA",
+          "url": "https://wahlusa.com/how-to/beard-mustache-trimming/goatee-styles/van-dyke-beard",
+          "verification": "opened; construction reviewed",
+          "limitation": "No growth-time or personal suitability claim."
+        },
+        {
+          "id": "S8",
+          "title": "The Textured Crop Haircut: A Spec Sheet",
+          "publisher": "Jonny the Barber Tonawanda",
+          "url": "https://www.jonnythebarber.com/blog/textured-crop-haircut/",
+          "verification": "existing ADI03A reference record",
+          "limitation": "Used only to distinguish separated texture from contained forward construction."
+        },
+        {
+          "id": "S9",
+          "title": "Curly hair cut/style/maintenance guidance",
+          "publisher": "Sam Villa",
+          "url": "https://www.samvilla.com/blogs/hair-tutorials/how-to-cut-style-and-maintain-curly-hair",
+          "verification": "existing FFO evidence reference",
+          "limitation": "Used for dry curl assessment, not a universal technique."
+        },
+        {
+          "id": "S10",
+          "title": "Hair care: styling without damage",
+          "publisher": "American Academy of Dermatology",
+          "url": "https://www.aad.org/public/diseases/hair-loss/hair-care/styling",
+          "verification": "existing FFO evidence reference",
+          "limitation": "General care only; no exact candidate routine/time."
+        }
+      ],
+      "source_package_ref": "backend/scripts/adi03a_appearance_visual_manifest.json",
+      "practical_information_refs": [
+        "docs/validation/appearance_data/da01/DA01_SHORT_BOXED_BEARD_CANDIDATE_REQUIREMENTS.json"
+      ],
+      "view_order": [
+        "front",
+        "left",
+        "right",
+        "neckline"
+      ],
+      "views": [
+        {
+          "role": "front",
+          "ffo_viewpoint": "front",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/front.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 99032,
+            "sha256": "c9f9a100f4341bcdc320cec0003ea5983e169a04f6c063151428b23fca87cf11"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/thumbnails/front.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 8122,
+            "sha256": "3e8055e039a33a6c33210ca122c9f35f09d6d15d45dca518db37622214ab8acf"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/originals/front.png",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2156887,
+            "sha256": "2bde0105ddcecff072e9e80e12e031c0a31d6bf42e6b01099ab26be55c773438",
+            "format": "PNG"
+          },
+          "generation_brief_ref": null
+        },
+        {
+          "role": "left",
+          "ffo_viewpoint": "left",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/left.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 121652,
+            "sha256": "6c2fd85c8e3b50cdf037f5e7c99fbd1ad3e808b5a8469f448d286798351429f2"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/thumbnails/left.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 9784,
+            "sha256": "264f07a7c74d8a8607f8abeab3f9a0332c7a73cb1f027ad6758b6acbb73c05c4"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/originals/left.png",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2255838,
+            "sha256": "0c095d086802ae54fc52c7f904042a229ae6a9ce41debd95981b6cc7ced51c8d",
+            "format": "PNG"
+          },
+          "generation_brief_ref": null
+        },
+        {
+          "role": "right",
+          "ffo_viewpoint": "right",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/right.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 124112,
+            "sha256": "6439cb17de1c7ec645d769ccb3472c2b1fbab81045f09bb6b153c5f3bdd83f06"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/thumbnails/right.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 9840,
+            "sha256": "bfa3d83e49e18e9ec90cd4254b3f19d14faebb3bf755cf697375d8081a92b0f9"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/originals/right.png",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2274345,
+            "sha256": "da5bdb2c202a0a22dbe05c5cffafe129e7c10d0741c2dab1864581b1f28ab25c",
+            "format": "PNG"
+          },
+          "generation_brief_ref": null
+        },
+        {
+          "role": "neckline",
+          "ffo_viewpoint": "detail",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/neckline.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 118104,
+            "sha256": "d48f2b10551786d691938163368edb6cf2841071b86a8056ff6e833a68eb2974"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/thumbnails/neckline.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 10154,
+            "sha256": "1a16352fedc0b17d6af25c2a6a446309660b9eb7a87ee409e60a0af67236bbd2"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/originals/neckline.png",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2211223,
+            "sha256": "ac3b8e3cd788d86355b655415621c471061fb1b216d1290e1803c3486c91551f",
+            "format": "PNG"
+          },
+          "generation_brief_ref": null
+        }
+      ],
+      "additional_master_assets": [
+        {
+          "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/reference_sheet.png",
+          "format": "PNG",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 2372023,
+          "sha256": "b177f26cf3ea6d3e39911ed7a34f3f846cd3935e510f2830a4ecdb490b8e4501"
+        }
+      ],
+      "generation_provenance": {
+        "source_type": "synthetic_illustration",
+        "source_or_tool": "Codex built-in image_gen",
+        "creator": null,
+        "date": "2026-12-30",
+        "inputs": [
+          "Reference-conditioned standalone AI generations; no external image input.",
+          "High-resolution original PNGs retained; optimized WebPs generated without upscaling."
+        ],
+        "masters": [
+          {
+            "key": "docs/validation/appearance_data/adi03a_assets/grooming-short-boxed-beard/v2/reference_sheet.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2372023,
+            "sha256": "b177f26cf3ea6d3e39911ed7a34f3f846cd3935e510f2830a4ecdb490b8e4501"
+          }
+        ],
+        "permission": "unknown",
+        "internal_use": "pending",
+        "publication": "pending",
+        "training": "pending"
+      },
+      "lifecycle": "draft",
+      "customer_eligible": false,
+      "is_rankable": false,
+      "professional_construction_review": "pending",
+      "usage_rights_clearance": "pending",
+      "release_authorization": "pending",
+      "ingestion_validation": "draft metadata validated; no catalogue record created",
+      "visual_review_observation": "Rounded lower outline is visible; qualified barber must confirm this is accurate short boxed beard construction."
+    },
+    {
+      "record_id": "adi02-bro-flow",
+      "display_name": "Bro Flow",
+      "category": "hairstyle",
+      "canonical_id": "hair-bro-flow",
+      "knowledge": {
+        "doc_id": "term-hair-bro-flow",
+        "merged_version": 1,
+        "merged_status": "draft",
+        "declared_package_version": 1,
+        "version_match": true,
+        "provenance": {
+          "confidence": null,
+          "source": "KE4.1 staged proposal",
+          "source_type": "INFERRED"
+        },
+        "schema_validated_in_merged_corpus": true
+      },
+      "source_evidence": [
+        {
+          "title": "The Flow Haircut: A Barber’s Guide | Barber’s Take",
+          "reference": "https://www.barberstake.com/blog/flow-hairstyles/",
+          "supports_or_limits": "Layered side/backward movement, volume and variable side/back treatments; current page identifies barber authors/reviewer, but the examples do not create universal length or suitability.",
+          "claim_scope": "descriptive/construction example only; no personalized suitability or ranking"
+        }
+      ],
+      "source_package_ref": "docs/validation/appearance_data/da05c_batch03/DA05C_BATCH03_DRAFT_PACKAGE.json",
+      "practical_information_refs": [
+        "docs/validation/appearance_data/da05c_batch03/DA05C_BATCH03_DRAFT_PACKAGE.json"
+      ],
+      "view_order": [
+        "front",
+        "left",
+        "right",
+        "back"
+      ],
+      "views": [
+        {
+          "role": "front",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-bro-flow/front.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 90730,
+            "sha256": "6f92ee59b4d5cd591accd219b32b9d8ffa5c4d01215ebad4e0584fb0d0c982e2"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-bro-flow/thumbnails/front.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 12750,
+            "sha256": "83dc5cf2eae1916a5db7b3ab60d7dd0a1c6177f7003c4528e72838f630ed3175"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-bro-flow/originals/front.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2088935,
+            "sha256": "0a18dd10ed42d8a1908c0340e3b5e5dfd6047b990998cdd2a7ac22c636bcbd6c"
+          },
+          "generation_brief_ref": "DA05C_BATCH03_GENERATION_BRIEFS.json#/candidates/hair-bro-flow/views/front"
+        },
+        {
+          "role": "left",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-bro-flow/left.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 109606,
+            "sha256": "c07fbd9ed39e37dd64ce85e7d416e2069baff804632f681855c212d22d06638d"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-bro-flow/thumbnails/left.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 14386,
+            "sha256": "631767940b73cc33fedf1b95c2c5cc7566471ec392b21ecf6058139d3b70cead"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-bro-flow/originals/left.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2174008,
+            "sha256": "32ba580f0d1433ca3aad9bcbc4f3cf71cbde25fd659ee4955a1dd42f48b58ce8"
+          },
+          "generation_brief_ref": "DA05C_BATCH03_GENERATION_BRIEFS.json#/candidates/hair-bro-flow/views/left"
+        },
+        {
+          "role": "right",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-bro-flow/right.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 103264,
+            "sha256": "b18c715316841bd05663510fa0bb74d87797dd1a79b318676503adff9569aa64"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-bro-flow/thumbnails/right.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 13636,
+            "sha256": "45c77e0459fb71cc42828a7477f7dfa467513a9ed80590a505c81e72b81faa2a"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-bro-flow/originals/right.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2161938,
+            "sha256": "f6ea32444a57890ab0e5903434c47f0ff0726e23e8d7abd25ee3edc146940eb9"
+          },
+          "generation_brief_ref": "DA05C_BATCH03_GENERATION_BRIEFS.json#/candidates/hair-bro-flow/views/right"
+        },
+        {
+          "role": "back",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-bro-flow/back.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 124636,
+            "sha256": "da79eef06bf1c2b78e18198627017db9c331a80e74cc20078b9b254b3d266a0f"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-bro-flow/thumbnails/back.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 15150,
+            "sha256": "b3651adb260c50dc3d955a5b379d4ffbf793560f3810fbb1f2c79a45c870e167"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-bro-flow/originals/back.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2261553,
+            "sha256": "62fbd014b071945106f81d8a7d6a69ceb2835fe9a85ada27c648c8503cb633d1"
+          },
+          "generation_brief_ref": "DA05C_BATCH03_GENERATION_BRIEFS.json#/candidates/hair-bro-flow/views/back"
+        }
+      ],
+      "additional_master_assets": [],
+      "generation_provenance": {
+        "provider": "Codex built-in image_gen",
+        "model": "not exposed by generation tool",
+        "origin": "AI-generated synthetic illustration",
+        "generated_at": "2027-01-01",
+        "rights": {
+          "internal_use": "draft internal review only",
+          "publication": "pending",
+          "training": "pending",
+          "professional_accuracy_review": "pending",
+          "customer_disclosure": "identify as AI-generated synthetic reference"
+        },
+        "generation_briefs_ref": "docs/validation/appearance_data/da05c_batch03/DA05C_BATCH03_GENERATION_BRIEFS.json"
+      },
+      "lifecycle": "draft",
+      "customer_eligible": false,
+      "is_rankable": false,
+      "professional_construction_review": "pending",
+      "usage_rights_clearance": "pending",
+      "release_authorization": "pending",
+      "ingestion_validation": "draft metadata validated; no catalogue record created"
+    },
+    {
+      "record_id": "adi02-buzz-cut",
+      "display_name": "Uniform Buzz",
+      "category": "hairstyle",
+      "canonical_id": "hair-buzz",
+      "knowledge": {
+        "doc_id": "term-hair-buzz",
+        "merged_version": 1,
+        "merged_status": "draft",
+        "declared_package_version": 1,
+        "version_match": true,
+        "provenance": {
+          "confidence": null,
+          "source": "K7.V8.1 curated revision-pinned draft construction records",
+          "source_type": "INFERRED"
+        },
+        "schema_validated_in_merged_corpus": true
+      },
+      "source_evidence": [
+        {
+          "kind": "external",
+          "locator": "Opening taxonomy and The Induction Cut, The Butch Cut, The Crew Cut Buzz and The Burr Cut",
+          "reference": "https://academy.cadmen.ca/blogs/b/barbershop-buzz-cut-variations"
+        },
+        {
+          "kind": "external",
+          "locator": "What’s the shortest buzz cut? and Buzz cut styles: Induction cut, Butch cut, Fade buzz, Burr cut, Crew cut",
+          "reference": "https://www.moesbarbershop.ca/blog/buzz-cut-guide"
+        }
+      ],
+      "source_package_ref": "docs/validation/appearance_data/da05a_batch01/DA05A_BATCH01_DRAFT_PACKAGE.json",
+      "practical_information_refs": [
+        "docs/validation/appearance_data/da05a_batch01/DA05A_BATCH01_DRAFT_PACKAGE.json"
+      ],
+      "view_order": [
+        "front",
+        "left",
+        "right",
+        "back"
+      ],
+      "views": [
+        {
+          "role": "front",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/front.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 87210,
+            "sha256": "4fc2a5be372f7112051812a4933c89b01f86de36c6c1693e27afb47066df5efb"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/thumbnails/front.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 8540,
+            "sha256": "c3cda7363450f958c5fe545e0ff3f470ddb8a108fcac130fbd86717636b53e1f"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/originals/front.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2099415,
+            "sha256": "aff3a61e088514bb5a4bd82b507c449494aad4d780b0819ede2d257be5b8f76c"
+          },
+          "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/hair-buzz/views/front"
+        },
+        {
+          "role": "left",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/left.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 92578,
+            "sha256": "7f30ea6c29aa67cfaaceae275ff32a7b476f22c4da14ec8a631a358eb2b2ea0a"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/thumbnails/left.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 9890,
+            "sha256": "e83b2c40bd79e2bc11961982f03bdda372f768019859199efb2b888271ad7f7e"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/originals/left.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2110097,
+            "sha256": "d4f6518f205fd6a62cee5d14eb45382f3b9dce84ee1aeab9da4211639c09f2e0"
+          },
+          "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/hair-buzz/views/left"
+        },
+        {
+          "role": "right",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/right.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 98682,
+            "sha256": "203a5be75f51645d959920f16bed4413f03b2f8c802d5a195585ce47411c521f"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/thumbnails/right.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 9568,
+            "sha256": "a1ca40e65883194c9f387e6c5bad010e5544533a3fb61a788cd125817d7cc350"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/originals/right.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2135613,
+            "sha256": "82be22a34ce27c5181a8b1382cffe08ebc8366a109dc08d77547c40f5b14fccf"
+          },
+          "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/hair-buzz/views/right"
+        },
+        {
+          "role": "back",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/back.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 102806,
+            "sha256": "0b271a487c155a398ae0569ba6305f782e4c0a55e1276f0de2409d2fd2d77b46"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/thumbnails/back.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 10492,
+            "sha256": "a34a9cab5077c5b9e6a1f0da706e9686d7f76b22deb2946c50a63f8859896001"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/originals/back.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2089348,
+            "sha256": "4279d5542405806e0686ddba14e7d59c12d530ca2753882ac1383516f32a0efa"
+          },
+          "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/hair-buzz/views/back"
+        }
+      ],
+      "additional_master_assets": [],
+      "generation_provenance": {
+        "provider": "Codex built-in image_gen",
+        "model": "not exposed by generation tool",
+        "origin": "AI-generated synthetic illustration",
+        "generated_at": "2027-01-01",
+        "rights": {
+          "internal_use": "draft internal review only",
+          "publication": "pending",
+          "training": "pending",
+          "professional_accuracy_review": "pending",
+          "disclosure_required": "identify as AI-generated synthetic reference"
+        },
+        "generation_briefs_ref": "docs/validation/appearance_data/da05a_batch01/DA05A_BATCH01_GENERATION_BRIEFS.json"
+      },
+      "lifecycle": "draft",
+      "customer_eligible": false,
+      "is_rankable": false,
+      "professional_construction_review": "pending",
+      "usage_rights_clearance": "pending",
+      "release_authorization": "pending",
+      "ingestion_validation": "draft metadata validated; no catalogue record created"
+    },
+    {
+      "record_id": "adi02-caesar",
+      "display_name": "Caesar",
+      "category": "hairstyle",
+      "canonical_id": "hair-caesar",
+      "knowledge": {
+        "doc_id": "term-hair-caesar",
+        "merged_version": 1,
+        "merged_status": "draft",
+        "declared_package_version": 1,
+        "version_match": true,
+        "provenance": {
+          "source": "K7.V8.1 curated revision-pinned draft construction records",
+          "source_type": "INFERRED",
+          "confidence": null
+        },
+        "schema_validated_in_merged_corpus": true
+      },
+      "source_evidence": [
+        {
+          "kind": "external",
+          "reference": "https://wahlusa.com/how-to/haircutting/mens-haircuts/caesar",
+          "locator": "Existing linked construction/practical source; source-specific claims remain limited."
+        }
+      ],
+      "source_package_ref": "docs/validation/appearance_data/da05a_batch01/DA05A_BATCH01_DRAFT_PACKAGE.json",
+      "practical_information_refs": [
+        "docs/validation/appearance_data/da05a_batch01/DA05A_BATCH01_DRAFT_PACKAGE.json"
+      ],
+      "view_order": [
+        "front",
+        "left",
+        "right",
+        "back"
+      ],
+      "views": [
+        {
+          "role": "front",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/front.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 87920,
+            "sha256": "bcd8a0e10c6ab2d42764f87ef34a8ba3f7addc04a3e959572fcbdfac3908f62f"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/thumbnails/front.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 8556,
+            "sha256": "957d8a674c912b9a2a81b6fb3fd1a7a79e04b3f870650352b323cb623cc27e6b"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/originals/front.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2096334,
+            "sha256": "88078a61705f31a97ec90d05578106a85226c81dd5b4426a730b5877a067d638"
+          },
+          "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/hair-caesar/views/front"
+        },
+        {
+          "role": "left",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/left.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 102652,
+            "sha256": "af4749fa6ccab5de935c90294c808e59ec8e55b0204c44c4a55b26c961e2273b"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/thumbnails/left.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 10596,
+            "sha256": "be05447f8525badf837ceabc92da983245fb4bed62868cd28986f070f36a0600"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/originals/left.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2153784,
+            "sha256": "306bec242aceb6d66fdee051f7b75a56e12e0b6ea7aa4efc29b4354e666c0018"
+          },
+          "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/hair-caesar/views/left"
+        },
+        {
+          "role": "right",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/right.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 101212,
+            "sha256": "5d80766afbccbe226b155a3c0cac8ddccf13296ab5cc27678c7b83a4f52503ff"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/thumbnails/right.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 10040,
+            "sha256": "8eda522bece98b9d9f7cb9456953abcca63aa075862e6a0dcc87899f0e3e6fb9"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/originals/right.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2134823,
+            "sha256": "c3980189863f26f9eb7f026ecc2386f0e512a2205f46421570d896139d5b333c"
+          },
+          "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/hair-caesar/views/right"
+        },
+        {
+          "role": "back",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/back.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 116556,
+            "sha256": "f0be9b788a5654d0546e26c9b79d70313b335139ada8d9e6fbceaf96969885e8"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/thumbnails/back.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 11504,
+            "sha256": "844bfc0e64420a73447b7370975ad7f2603c9ae7d58c36db4a70b1f7d192005c"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/originals/back.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2160230,
+            "sha256": "200cc8baa04bb6cf62f9eacf543aa076c8d5fa7b7d089a0ab1facd2b9473ef99"
+          },
+          "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/hair-caesar/views/back"
+        }
+      ],
+      "additional_master_assets": [],
+      "generation_provenance": {
+        "provider": "Codex built-in image_gen",
+        "model": "not exposed by generation tool",
+        "origin": "AI-generated synthetic illustration",
+        "generated_at": "2027-01-01",
+        "rights": {
+          "internal_use": "draft internal review only",
+          "publication": "pending",
+          "training": "pending",
+          "professional_accuracy_review": "pending",
+          "disclosure_required": "identify as AI-generated synthetic reference"
+        },
+        "generation_briefs_ref": "docs/validation/appearance_data/da05a_batch01/DA05A_BATCH01_GENERATION_BRIEFS.json"
+      },
+      "lifecycle": "draft",
+      "customer_eligible": false,
+      "is_rankable": false,
+      "professional_construction_review": "pending",
+      "usage_rights_clearance": "pending",
+      "release_authorization": "pending",
+      "ingestion_validation": "draft metadata validated; no catalogue record created"
+    },
+    {
+      "record_id": "adi02-side-part",
+      "display_name": "Classic Side Part",
+      "category": "hairstyle",
+      "canonical_id": "hair-classic-side-part",
+      "knowledge": {
+        "doc_id": "term-hair-classic-side-part",
+        "merged_version": 1,
+        "merged_status": "draft",
+        "declared_package_version": 1,
+        "version_match": true,
+        "provenance": {
+          "confidence": null,
+          "source": "KE4.1 staged proposal",
+          "source_type": "INFERRED"
+        },
+        "schema_validated_in_merged_corpus": true
+      },
+      "source_evidence": [
+        {
+          "title": "How to Do a Side Part Haircut | Wahl USA",
+          "reference": "https://wahlusa.com/how-to/haircutting/mens-haircuts/side-part",
+          "supports_or_limits": "Natural part direction, longer top/front, shorter sides/back and side-swept bang styling; guard sizes are example-specific.",
+          "claim_scope": "descriptive/construction example only; no personalized suitability or ranking"
+        },
+        {
+          "title": "Sleek and Chic: Center Part | Sam Villa",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/sleek-and-chic-center-part",
+          "supports_or_limits": "Natural part/redirection discussion only; does not equate side-part and center-part identities.",
+          "claim_scope": "descriptive/construction example only; no personalized suitability or ranking"
+        }
+      ],
+      "source_package_ref": "docs/validation/appearance_data/da05c_batch03/DA05C_BATCH03_DRAFT_PACKAGE.json",
+      "practical_information_refs": [
+        "docs/validation/appearance_data/da05c_batch03/DA05C_BATCH03_DRAFT_PACKAGE.json"
+      ],
+      "view_order": [
+        "front",
+        "left",
+        "right",
+        "back"
+      ],
+      "views": [
+        {
+          "role": "front",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-side-part/front.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 75814,
+            "sha256": "f7128357a22e6b8f9d915d314b174dfbce6e9887c44578558a368e45de8077dc"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-side-part/thumbnails/front.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 8762,
+            "sha256": "9e81a0a7f4735bd3bfd06d8721cd1b1e5fa0fc3c87a7909ed357cab5ed8ae674"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-side-part/originals/front.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2034535,
+            "sha256": "aee57e61cf3ec82f1fc26e4cce5ea847720b6b5bb9152c7d409a68e94db37ecd"
+          },
+          "generation_brief_ref": "DA05C_BATCH03_GENERATION_BRIEFS.json#/candidates/hair-classic-side-part/views/front"
+        },
+        {
+          "role": "left",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-side-part/left.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 98246,
+            "sha256": "c8b416aba947652e0cea8c3b722c3a508496c810533d980c28b3ee20765737be"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-side-part/thumbnails/left.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 11336,
+            "sha256": "6941d05d14583575ba99307ef69759e677b130793646fd2067db31829c67c964"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-side-part/originals/left.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2165925,
+            "sha256": "57e71b7cad53670bb764b7b00480e44af4d7da4bd9fb7c82f60de7d0e6f773da"
+          },
+          "generation_brief_ref": "DA05C_BATCH03_GENERATION_BRIEFS.json#/candidates/hair-classic-side-part/views/left"
+        },
+        {
+          "role": "right",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-side-part/right.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 96156,
+            "sha256": "d5072da452a2199fe92f62162ebedebbf9be79ee5b5441865ded84a1e0d3147e"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-side-part/thumbnails/right.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 11520,
+            "sha256": "7943bfe19cfa2be06c71bc33b2c7d824efe07bcd4f859cbc22b2b63d587af8d5"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-side-part/originals/right.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2173202,
+            "sha256": "1029d34a586b1942436c31e1fbda6236f05e7294ed76bb38e6002d2b0b03faf7"
+          },
+          "generation_brief_ref": "DA05C_BATCH03_GENERATION_BRIEFS.json#/candidates/hair-classic-side-part/views/right"
+        },
+        {
+          "role": "back",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-side-part/back.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 111650,
+            "sha256": "aa42d327226b6ec7ce340050aef67da1530e56351f3c9784adbb4170a56e1240"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-side-part/thumbnails/back.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 12186,
+            "sha256": "43449a0168c39c9118d1bb7e5fea3d17da9f34369fc2ba9cd290fb70ec7e6126"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-side-part/originals/back.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2166626,
+            "sha256": "a2ce23ed0efe09b9e2a7158b30e1bc6b6a8750cc53ccdd3b7bd83748ebdba742"
+          },
+          "generation_brief_ref": "DA05C_BATCH03_GENERATION_BRIEFS.json#/candidates/hair-classic-side-part/views/back"
+        }
+      ],
+      "additional_master_assets": [],
+      "generation_provenance": {
+        "provider": "Codex built-in image_gen",
+        "model": "not exposed by generation tool",
+        "origin": "AI-generated synthetic illustration",
+        "generated_at": "2027-01-01",
+        "rights": {
+          "internal_use": "draft internal review only",
+          "publication": "pending",
+          "training": "pending",
+          "professional_accuracy_review": "pending",
+          "customer_disclosure": "identify as AI-generated synthetic reference"
+        },
+        "generation_briefs_ref": "docs/validation/appearance_data/da05c_batch03/DA05C_BATCH03_GENERATION_BRIEFS.json"
+      },
+      "lifecycle": "draft",
+      "customer_eligible": false,
+      "is_rankable": false,
+      "professional_construction_review": "pending",
+      "usage_rights_clearance": "pending",
+      "release_authorization": "pending",
+      "ingestion_validation": "draft metadata validated; no catalogue record created"
+    },
+    {
+      "record_id": "adi02-slick-back",
+      "display_name": "Classic Slick Back",
+      "category": "hairstyle",
+      "canonical_id": "hair-classic-slick-back",
+      "knowledge": {
+        "doc_id": "term-hair-classic-slick-back",
+        "merged_version": 1,
+        "merged_status": "draft",
+        "declared_package_version": 1,
+        "version_match": true,
+        "provenance": {
+          "confidence": null,
+          "source": "KE4.1 staged proposal",
+          "source_type": "INFERRED"
+        },
+        "schema_validated_in_merged_corpus": true
+      },
+      "source_evidence": [
+        {
+          "title": "How to Do a Slick Back Haircut | Wahl USA",
+          "reference": "https://wahlusa.com/how-to/haircutting/mens-haircuts/slick-back",
+          "supports_or_limits": "Manufacturer tutorial with one longer-front graduated example; numeric length/guard instructions are example-specific, not universal.",
+          "claim_scope": "descriptive/construction example only; no personalized suitability or ranking"
+        },
+        {
+          "title": "The Vanguard | Reuzel",
+          "reference": "https://www.reuzel.com/blogs/news/the-vanguard",
+          "supports_or_limits": "Named brushed-back styling example; not a suitability or maintenance guarantee.",
+          "claim_scope": "descriptive/construction example only; no personalized suitability or ranking"
+        }
+      ],
+      "source_package_ref": "docs/validation/appearance_data/da05c_batch03/DA05C_BATCH03_DRAFT_PACKAGE.json",
+      "practical_information_refs": [
+        "docs/validation/appearance_data/da05c_batch03/DA05C_BATCH03_DRAFT_PACKAGE.json"
+      ],
+      "view_order": [
+        "front",
+        "left",
+        "right",
+        "back"
+      ],
+      "views": [
+        {
+          "role": "front",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-slick-back/front.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 70674,
+            "sha256": "6766a851af2251b0df3d5e2201aec9e88486846d03fd969614579db59e59d8f5"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-slick-back/thumbnails/front.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 8716,
+            "sha256": "4ee9e4f5fb5f84ff4baad7f3f4bed1e2ad323b4ecb2dd6d9d335a30bb23ec6c1"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-slick-back/originals/front.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 1975331,
+            "sha256": "ce0a83fea36b4e8436680c9516d3317ae930b3c1d13385702f39966c7ee0dd65"
+          },
+          "generation_brief_ref": "DA05C_BATCH03_GENERATION_BRIEFS.json#/candidates/hair-classic-slick-back/views/front"
+        },
+        {
+          "role": "left",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-slick-back/left.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 86392,
+            "sha256": "580bd7fad1897a1bd37684650758db038cb9d1990b6104211bf984e393a8feaf"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-slick-back/thumbnails/left.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 10562,
+            "sha256": "1477c0961a2d3f4e8f40a6184f020acf08830628e980b51d3d93424f6ccae37b"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-slick-back/originals/left.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2069791,
+            "sha256": "0353975e46229a234dca712a269c457667a75b9354adae343da9bb630376521d"
+          },
+          "generation_brief_ref": "DA05C_BATCH03_GENERATION_BRIEFS.json#/candidates/hair-classic-slick-back/views/left"
+        },
+        {
+          "role": "right",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-slick-back/right.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 91602,
+            "sha256": "35d15b26824ab3a7c5a7d2890868d78d1082b4cb76bed968c4d419825f36896b"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-slick-back/thumbnails/right.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 10866,
+            "sha256": "30bbbbb5ac57eb20341923c03d33cef611f42e3bf9d7fc422ae0f446b8db7e6a"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-slick-back/originals/right.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2064348,
+            "sha256": "f42c65e51a4700c118b770f4630a1898e3d1a2ae1b8b0d9152bba1a0a76b614e"
+          },
+          "generation_brief_ref": "DA05C_BATCH03_GENERATION_BRIEFS.json#/candidates/hair-classic-slick-back/views/right"
+        },
+        {
+          "role": "back",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-slick-back/back.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 120610,
+            "sha256": "de192dea2e5e4e729aacee28b8ad8c82187ea4d9e3864f8adfd4e6737890214e"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-slick-back/thumbnails/back.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 13220,
+            "sha256": "874df61df4153dc3b27d18c159db4a17718d9c3c57c42d39526dd866e2dd2d60"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-classic-slick-back/originals/back.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2233118,
+            "sha256": "4d0095f7be5e08640cb6f049b83c477470f4fe8ddf054629551395fd3861b768"
+          },
+          "generation_brief_ref": "DA05C_BATCH03_GENERATION_BRIEFS.json#/candidates/hair-classic-slick-back/views/back"
+        }
+      ],
+      "additional_master_assets": [],
+      "generation_provenance": {
+        "provider": "Codex built-in image_gen",
+        "model": "not exposed by generation tool",
+        "origin": "AI-generated synthetic illustration",
+        "generated_at": "2027-01-01",
+        "rights": {
+          "internal_use": "draft internal review only",
+          "publication": "pending",
+          "training": "pending",
+          "professional_accuracy_review": "pending",
+          "customer_disclosure": "identify as AI-generated synthetic reference"
+        },
+        "generation_briefs_ref": "docs/validation/appearance_data/da05c_batch03/DA05C_BATCH03_GENERATION_BRIEFS.json"
+      },
+      "lifecycle": "draft",
+      "customer_eligible": false,
+      "is_rankable": false,
+      "professional_construction_review": "pending",
+      "usage_rights_clearance": "pending",
+      "release_authorization": "pending",
+      "ingestion_validation": "draft metadata validated; no catalogue record created"
+    },
+    {
+      "record_id": "adi02-crew-cut",
+      "display_name": "Crew cut",
+      "category": "hairstyle",
+      "canonical_id": "hair-crew-cut",
+      "knowledge": {
+        "doc_id": "term-hair-crew-cut",
+        "merged_version": 1,
+        "merged_status": "draft",
+        "declared_package_version": 1,
+        "version_match": true,
+        "provenance": {
+          "confidence": null,
+          "source": "K7.V8.1 curated revision-pinned draft construction records",
+          "source_type": "INFERRED"
+        },
+        "schema_validated_in_merged_corpus": true
+      },
+      "source_evidence": [
+        {
+          "kind": "external",
+          "locator": "What Is the Difference Between a Brush Cut, Buzz Cut and Crew Cut? and How to Style a Brush Cut",
+          "reference": "https://wahlusa.com/how-to/haircutting/mens-haircuts/brush-cut"
+        },
+        {
+          "kind": "external",
+          "locator": "Your Guide to Haircut Numbers and Haircut Lengths to Try (Brush Cut)",
+          "reference": "https://wahlusa.com/how-to/haircutting/haircuts-101/guide-combs"
+        },
+        {
+          "kind": "external",
+          "locator": "What’s the shortest buzz cut? and Buzz cut styles: Induction cut, Butch cut, Fade buzz, Burr cut, Crew cut",
+          "reference": "https://www.moesbarbershop.ca/blog/buzz-cut-guide"
+        }
+      ],
+      "source_package_ref": "docs/validation/appearance_data/da05a_batch01/DA05A_BATCH01_DRAFT_PACKAGE.json",
+      "practical_information_refs": [
+        "docs/validation/appearance_data/da05a_batch01/DA05A_BATCH01_DRAFT_PACKAGE.json"
+      ],
+      "view_order": [
+        "front",
+        "left",
+        "right",
+        "back"
+      ],
+      "views": [
+        {
+          "role": "front",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/front.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 67340,
+            "sha256": "2b2437019fdb099b2a762931ef5bc5b516bb68071cd8ab38bb8b4c7053e04d02"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/thumbnails/front.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 7144,
+            "sha256": "b2740a33b2c45feb8edab8b02f994758c4d1900568719eef4a63bd5451e2f86d"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/originals/front.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 1979090,
+            "sha256": "5b504bf361a43e545c1e5d951901faf87ee65dc0d810a77d3a0587cc6b5e041f"
+          },
+          "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/hair-crew-cut/views/front"
+        },
+        {
+          "role": "left",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/left.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 104740,
+            "sha256": "163894500242b159afe45ae2cc150b2b0b932b6da960c43cc0f8e2a8435a981f"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/thumbnails/left.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 11022,
+            "sha256": "44ffcc7919057b84af46db41c471ff2fda328413e89e47b226094e3ba974099b"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/originals/left.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2166630,
+            "sha256": "eab8c770c46e37f4e2ce30259aa8054501751e3c04147c6b62c52c0a064170e1"
+          },
+          "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/hair-crew-cut/views/left"
+        },
+        {
+          "role": "right",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/right.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 90526,
+            "sha256": "6f8e6cf810c16a71930788c29605e1e6ecf938b885bffc8ded8a37f2716802bb"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/thumbnails/right.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 9624,
+            "sha256": "dc9223a44d47fc7ff2729ed3e5d696a17ad763aef5dfe8750a25482395a2a94c"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/originals/right.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2118003,
+            "sha256": "b87a9bdf844aade609f09b2388fa3b761b593f13446559de3efa33ceb81f8376"
+          },
+          "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/hair-crew-cut/views/right"
+        },
+        {
+          "role": "back",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/back.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 113854,
+            "sha256": "78fd830e904f4ac641d6a3f92d2ee8e93c92fd4601c8249fca8a739fcd6ca284"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/thumbnails/back.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 11946,
+            "sha256": "c0dff71163ae49979ad903d86149296fda10c75d956b8b8ba0a777989a7b6444"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05a_batch01/assets/crew-cut/originals/back.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2179219,
+            "sha256": "464418aae1d4b2ad831cf3b0b0d7366eb169e6ddb3014fe4d1385b2940bbf04c"
+          },
+          "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/hair-crew-cut/views/back"
+        }
+      ],
+      "additional_master_assets": [],
+      "generation_provenance": {
+        "provider": "Codex built-in image_gen",
+        "model": "not exposed by generation tool",
+        "origin": "AI-generated synthetic illustration",
+        "generated_at": "2027-01-01",
+        "rights": {
+          "internal_use": "draft internal review only",
+          "publication": "pending",
+          "training": "pending",
+          "professional_accuracy_review": "pending",
+          "disclosure_required": "identify as AI-generated synthetic reference"
+        },
+        "generation_briefs_ref": "docs/validation/appearance_data/da05a_batch01/DA05A_BATCH01_GENERATION_BRIEFS.json"
+      },
+      "lifecycle": "draft",
+      "customer_eligible": false,
+      "is_rankable": false,
+      "professional_construction_review": "pending",
+      "usage_rights_clearance": "pending",
+      "release_authorization": "pending",
+      "ingestion_validation": "draft metadata validated; no catalogue record created"
+    },
+    {
+      "record_id": "adi03a-hair-french-crop-v2",
+      "display_name": "French Crop",
+      "category": "hairstyle",
+      "canonical_id": "hair-french-crop",
+      "knowledge": {
+        "doc_id": "term-hair-french-crop",
+        "merged_version": 1,
+        "merged_status": "draft",
+        "declared_package_version": 1,
+        "version_match": true,
+        "provenance": {
+          "confidence": null,
+          "source": "Fansivibe K6/K7 referenced draft claims",
+          "source_type": "INFERRED"
+        },
+        "schema_validated_in_merged_corpus": true
+      },
+      "source_evidence": [
+        {
+          "id": "S1",
+          "title": "The French Crop: How to Get It and Style It",
+          "publisher": "CADMEN Academy",
+          "url": "https://academy.cadmen.ca/blogs/b/barber-french-crop-guide",
+          "verification": "opened; forward fringe, variants and styling reviewed",
+          "limitation": "Source measurements/trim interval are examples only."
+        },
+        {
+          "id": "S2",
+          "title": "Textured Crop vs French Crop: What to Ask Your Barber",
+          "publisher": "EMS Barbershop",
+          "url": "https://emsbarbershop.com/textured-crop-vs-french-crop/",
+          "verification": "opened; fringe, cowlick and curl notes reviewed",
+          "limitation": "No personalized suitability inference."
+        },
+        {
+          "id": "S3",
+          "title": "French Crop Haircut: Styles & How to Ask",
+          "publisher": "Jonny the Barber Williamsville",
+          "url": "https://www.jonnythebarber.com/blog/french-crop-haircut/",
+          "verification": "opened; barber guide reviewed",
+          "limitation": "Face-shape claims excluded."
+        },
+        {
+          "id": "S4",
+          "title": "How to Achieve the Short Boxed Beard",
+          "publisher": "Wahl USA",
+          "url": "https://wahlusa.com/how-to/shaving/beard-styles-short-boxed-beard",
+          "verification": "opened; construction and trim steps reviewed",
+          "limitation": "Length and 2–3 times/week upkeep are vendor examples, not candidate requirements."
+        },
+        {
+          "id": "S5",
+          "title": "Long Boxed Beard: How to Trim & Style",
+          "publisher": "Live Bearded",
+          "url": "https://livebearded.com/blogs/do-better/massive-beard-trim-long-boxed-beard-style",
+          "verification": "opened; boxed line example reviewed",
+          "limitation": "Long-beard example; no length or growth interval transferred to short candidate."
+        },
+        {
+          "id": "S6",
+          "title": "The Definitive Guide to Goatee Styles",
+          "publisher": "Beardbrand",
+          "url": "https://www.beardbrand.com/blogs/urbanbeardsman/goatee-styles",
+          "verification": "opened; goatee/Van Dyke distinction reviewed",
+          "limitation": "No aesthetic suitability claim."
+        },
+        {
+          "id": "S7",
+          "title": "How to Trim a Van Dyke Beard Goatee",
+          "publisher": "Wahl USA",
+          "url": "https://wahlusa.com/how-to/beard-mustache-trimming/goatee-styles/van-dyke-beard",
+          "verification": "opened; construction reviewed",
+          "limitation": "No growth-time or personal suitability claim."
+        },
+        {
+          "id": "S8",
+          "title": "The Textured Crop Haircut: A Spec Sheet",
+          "publisher": "Jonny the Barber Tonawanda",
+          "url": "https://www.jonnythebarber.com/blog/textured-crop-haircut/",
+          "verification": "existing ADI03A reference record",
+          "limitation": "Used only to distinguish separated texture from contained forward construction."
+        },
+        {
+          "id": "S9",
+          "title": "Curly hair cut/style/maintenance guidance",
+          "publisher": "Sam Villa",
+          "url": "https://www.samvilla.com/blogs/hair-tutorials/how-to-cut-style-and-maintain-curly-hair",
+          "verification": "existing FFO evidence reference",
+          "limitation": "Used for dry curl assessment, not a universal technique."
+        },
+        {
+          "id": "S10",
+          "title": "Hair care: styling without damage",
+          "publisher": "American Academy of Dermatology",
+          "url": "https://www.aad.org/public/diseases/hair-loss/hair-care/styling",
+          "verification": "existing FFO evidence reference",
+          "limitation": "General care only; no exact candidate routine/time."
+        },
+        {
+          "id": "S11",
+          "title": "How to Cut Around a Cowlick",
+          "publisher": "CADMEN Academy",
+          "url": "https://academy.cadmen.ca/blogs/b/barber-cowlick",
+          "verification": "reviewed for local front growth direction/cowlick effects on fringe lay",
+          "limitation": "Professional technique example; does not establish universal exclusion or required length."
+        }
+      ],
+      "source_package_ref": "backend/scripts/adi03a_appearance_visual_manifest.json",
+      "practical_information_refs": [
+        "docs/validation/appearance_data/da01/DA01_FRENCH_CROP_CANDIDATE_REQUIREMENTS.json"
+      ],
+      "view_order": [
+        "front",
+        "left",
+        "right",
+        "back"
+      ],
+      "views": [
+        {
+          "role": "front",
+          "ffo_viewpoint": "front",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/front.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 70154,
+            "sha256": "915118cdc1145382f4f1a3d0b8051d8b884116c6403fe2207324202833d92bda"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/thumbnails/front.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 6884,
+            "sha256": "7393ca67115f79f995a67528464d526ec5dd52979a38975f515eb7fb0e5bc0de"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/originals/front.png",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 1979913,
+            "sha256": "19396cefd5c6c3524e07987ded772c668f656256b49910cf9bf7cd4f3995e439",
+            "format": "PNG"
+          },
+          "generation_brief_ref": null
+        },
+        {
+          "role": "left",
+          "ffo_viewpoint": "left",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/left.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 88372,
+            "sha256": "d65decc973451feb807227551e0198377343b4cea1943cf02b81cd1023b94a5a"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/thumbnails/left.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 8340,
+            "sha256": "84f9f17fc6c79a9e05d0dc872ae373f83f20439aeecdde6bf47b577816573b57"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/originals/left.png",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2043716,
+            "sha256": "268c76481f0e2e166961476b9c77a0c83b90158230fdd6b375133ff30f50572c",
+            "format": "PNG"
+          },
+          "generation_brief_ref": null
+        },
+        {
+          "role": "right",
+          "ffo_viewpoint": "right",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/right.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 90442,
+            "sha256": "42b70764ff96a6f47a85b6fad15df5a598aad002e607e968fbd8c1a4fa7d4db1"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/thumbnails/right.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 8430,
+            "sha256": "8f1de18411c8fa28a11e9ae3dc02d84d6e35812bc4f5decd3ab08c81ff34edaf"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/originals/right.png",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2063878,
+            "sha256": "00d55342a097797b14e1b55c9dafff6e66bf29f37297541acb4d3389026d725b",
+            "format": "PNG"
+          },
+          "generation_brief_ref": null
+        },
+        {
+          "role": "back",
+          "ffo_viewpoint": "back",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/back.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 106220,
+            "sha256": "2b766810238b238a1e51e0f014688669b5a2c7c9a6ca4002f6e137679818029a"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/thumbnails/back.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 8630,
+            "sha256": "6e75abf3519e8ccc7f3fa4263c9f9dc02102bcefa059e06e963f440fc39b1fb8"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/v2/originals/back.png",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2090287,
+            "sha256": "da309b3f2d48280c70d1a423f4a971211fc18632c996a00a2643bb018527e42d",
+            "format": "PNG"
+          },
+          "generation_brief_ref": null
+        }
+      ],
+      "additional_master_assets": [
+        {
+          "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/reference_sheet.png",
+          "format": "PNG",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 2087842,
+          "sha256": "4015beb212d369e3e0b2894a1bc050ab0114e5c8ca9245af9338ca7b9fab616c"
+        }
+      ],
+      "generation_provenance": {
+        "source_type": "synthetic_illustration",
+        "source_or_tool": "Codex built-in image_gen",
+        "creator": null,
+        "date": "2026-12-30",
+        "inputs": [
+          "Reference-conditioned standalone AI generations; no external image input.",
+          "High-resolution original PNGs retained; optimized WebPs generated without upscaling."
+        ],
+        "masters": [
+          {
+            "key": "docs/validation/appearance_data/adi03a_assets/hair-french-crop/reference_sheet.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2087842,
+            "sha256": "4015beb212d369e3e0b2894a1bc050ab0114e5c8ca9245af9338ca7b9fab616c"
+          }
+        ],
+        "permission": "unknown",
+        "internal_use": "pending",
+        "publication": "pending",
+        "training": "pending"
+      },
+      "lifecycle": "draft",
+      "customer_eligible": false,
+      "is_rankable": false,
+      "professional_construction_review": "pending",
+      "usage_rights_clearance": "pending",
+      "release_authorization": "pending",
+      "ingestion_validation": "draft metadata validated; no catalogue record created",
+      "visual_review_observation": "Forward fringe is clear; qualified barber must confirm edge construction and consistency across the four views."
+    },
+    {
+      "record_id": "adi02-curtains",
+      "display_name": "Middle-part Curtains",
+      "category": "hairstyle",
+      "canonical_id": "hair-middle-part-curtains",
+      "knowledge": {
+        "doc_id": "term-hair-middle-part-curtains",
+        "merged_version": 1,
+        "merged_status": "draft",
+        "declared_package_version": 1,
+        "version_match": true,
+        "provenance": {
+          "confidence": null,
+          "source": "KE4.1 staged proposal",
+          "source_type": "INFERRED"
+        },
+        "schema_validated_in_merged_corpus": true
+      },
+      "source_evidence": [
+        {
+          "title": "Curtain Trend for Mens Hair – 90s Hair | Free Salon Education",
+          "reference": "https://freesaloneducation.com/blogs/education/curtain-trend-for-mens-hair-90s-hair",
+          "supports_or_limits": "Men’s curtain fringe and center-part construction tutorial example; no universal length/suitability. Its tutorial does not establish the precise inner-versus-outer panel-length relationship.",
+          "claim_scope": "descriptive/construction example only; no personalized suitability or ranking"
+        },
+        {
+          "title": "Curtain Hair Is Taking Over – Learn to Style it Yourself! | Gatsby",
+          "reference": "https://www.gatsbyglobal.com/en/technique/curtain-hair-for-men/",
+          "supports_or_limits": "Fringe length and center-part styling example; not a universal cut construction.",
+          "claim_scope": "descriptive/construction example only; no personalized suitability or ranking"
+        },
+        {
+          "title": "Prior ADI-02 citation: Rock Haircut Refresh | Sam Villa",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/rock-haircut-refresh",
+          "supports_or_limits": "Current page no longer clearly supports the cited men’s curtain construction; retain as prior citation but do not rely on it alone.",
+          "claim_scope": "descriptive/construction example only; no personalized suitability or ranking"
+        }
+      ],
+      "source_package_ref": "docs/validation/appearance_data/da05c_batch03/DA05C_BATCH03_DRAFT_PACKAGE.json",
+      "practical_information_refs": [
+        "docs/validation/appearance_data/da05c_batch03/DA05C_BATCH03_DRAFT_PACKAGE.json"
+      ],
+      "view_order": [
+        "front",
+        "left",
+        "right",
+        "back"
+      ],
+      "views": [
+        {
+          "role": "front",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-middle-part-curtains/front.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 75976,
+            "sha256": "9628890389fc3328175fa5f52f836563ba2bbd274c745a253fe5fba9cb4692e7"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-middle-part-curtains/thumbnails/front.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 9388,
+            "sha256": "e107e9168d940a4ede728a836b29c4b105597515c6f581dc669e1e922ba5bf08"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-middle-part-curtains/originals/front.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2038458,
+            "sha256": "0242c441c9e6beebc7fae6a8d7ecf5b60f35ab673863a34d479a15cbcff97d74"
+          },
+          "generation_brief_ref": "DA05C_BATCH03_GENERATION_BRIEFS.json#/candidates/hair-middle-part-curtains/views/front"
+        },
+        {
+          "role": "left",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-middle-part-curtains/left.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 97788,
+            "sha256": "9c7ed8ef4d16664e74037b5fac8b6624ae0dcb0daf61134477db2cb0fbce6fbb"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-middle-part-curtains/thumbnails/left.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 12178,
+            "sha256": "51ebdecf4af28b5bc8e6a7329206b8640ca96ad748c639ab1040d618f8726e15"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-middle-part-curtains/originals/left.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2156990,
+            "sha256": "6a7251e50e0ab8726033830d08e121208d5bd44bf57df93b1d92aecfabc08924"
+          },
+          "generation_brief_ref": "DA05C_BATCH03_GENERATION_BRIEFS.json#/candidates/hair-middle-part-curtains/views/left"
+        },
+        {
+          "role": "right",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-middle-part-curtains/right.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 94658,
+            "sha256": "d7248a6e0e98586d6d5c0caccaf095b43fffb4021f69f7b7ddcc7bd379c8b6be"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-middle-part-curtains/thumbnails/right.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 11544,
+            "sha256": "6b69a409e9ed80d337a6978ccd68758b9561b69063a97fe2b205022f231c2607"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-middle-part-curtains/originals/right.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2152528,
+            "sha256": "760540922a8bb056a8283e27fc0e8aeaae0a324bc670524cc5605928d232d0fa"
+          },
+          "generation_brief_ref": "DA05C_BATCH03_GENERATION_BRIEFS.json#/candidates/hair-middle-part-curtains/views/right"
+        },
+        {
+          "role": "back",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-middle-part-curtains/back.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 102282,
+            "sha256": "0715646472b5fc1409af9780306ea758145de092990f27ece4ce97ffa7b5d3a1"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-middle-part-curtains/thumbnails/back.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 11238,
+            "sha256": "8161ad518f16f1a0c0bd0d0a80d7d8b6734f904b21023d8b5115238318f352fc"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-middle-part-curtains/originals/back.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2158035,
+            "sha256": "7e7a8fc9871a588ad82729cd2bc76d7968408528d13207542f27dbfbe134eb8c"
+          },
+          "generation_brief_ref": "DA05C_BATCH03_GENERATION_BRIEFS.json#/candidates/hair-middle-part-curtains/views/back"
+        }
+      ],
+      "additional_master_assets": [],
+      "generation_provenance": {
+        "provider": "Codex built-in image_gen",
+        "model": "not exposed by generation tool",
+        "origin": "AI-generated synthetic illustration",
+        "generated_at": "2027-01-01",
+        "rights": {
+          "internal_use": "draft internal review only",
+          "publication": "pending",
+          "training": "pending",
+          "professional_accuracy_review": "pending",
+          "customer_disclosure": "identify as AI-generated synthetic reference"
+        },
+        "generation_briefs_ref": "docs/validation/appearance_data/da05c_batch03/DA05C_BATCH03_GENERATION_BRIEFS.json"
+      },
+      "lifecycle": "draft",
+      "customer_eligible": false,
+      "is_rankable": false,
+      "professional_construction_review": "pending",
+      "usage_rights_clearance": "pending",
+      "release_authorization": "pending",
+      "ingestion_validation": "draft metadata validated; no catalogue record created",
+      "visual_review_observation": "Front and profile views make fringe-panel endpoints read differently; barber to confirm intended inner/outer length relationship and cross-view consistency."
+    },
+    {
+      "record_id": "adi02-quiff",
+      "display_name": "Textured Quiff",
+      "category": "hairstyle",
+      "canonical_id": "hair-textured-quiff",
+      "knowledge": {
+        "doc_id": "term-hair-textured-quiff",
+        "merged_version": 4,
+        "merged_status": "draft",
+        "declared_package_version": 4,
+        "version_match": true,
+        "provenance": {
+          "confidence": null,
+          "source": "Fansivibe K6/K7 referenced draft claims; R9Q-C scoped source verification; R9Q-C scoped source verification; R9Q-C scoped source verification",
+          "source_type": "INFERRED"
+        },
+        "schema_validated_in_merged_corpus": true
+      },
+      "source_evidence": [
+        {
+          "url": "https://www.gatsbyglobal.com/en/technique/essential-guide-quiff-hairstyles-men-variations-styling/",
+          "support": "Existing draft construction rule source; quiff lift and blended/disconnected transition examples, no universal styling promise."
+        },
+        {
+          "url": "https://manforhimself.com/mens-hairstyles/textured-quiff-with-high-hold/",
+          "support": "Barber-authored example keeps front length, lifts fringe, adds separated texture and uses softer blended sides; example only, product/maintenance ratings not generalized."
+        },
+        {
+          "claim_id": "draft-ke6-r03-textured-quiff-construction",
+          "statement": "A documented textured-quiff example raises the front section into an angled rearward sweep with a separated top finish; a textured finish does not require a particular fade.",
+          "evidence": [
+            {
+              "kind": "external",
+              "locator": "Definition and comparison",
+              "reference": "https://academy.cadmen.ca/post/mens-quiff-haircut-guide"
+            }
+          ],
+          "limitations": [
+            "One academy example; no universal angle, length or hold requirement; a fade is not implied."
+          ],
+          "support": "limited",
+          "uncertainty": "Source-specific example; other quiff variants vary."
+        }
+      ],
+      "source_package_ref": "docs/validation/appearance_data/da05b_batch02/DA05B_BATCH02_DRAFT_PACKAGE.json",
+      "practical_information_refs": [
+        "docs/validation/appearance_data/da05b_batch02/DA05B_BATCH02_DRAFT_PACKAGE.json"
+      ],
+      "view_order": [
+        "front",
+        "left",
+        "right",
+        "back"
+      ],
+      "views": [
+        {
+          "role": "front",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/front.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 70442,
+            "sha256": "1cfbf3d06e76f0c13fb3ea29da1001eea0573be8b600e5ce17c2c7859a3e29d9"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/thumbnails/front.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 8102,
+            "sha256": "e57953f69a1a0ab8dace92dd5f43892a178ffd6ed6c26102f6c94b97835d21ea"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/originals/front.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 1990505,
+            "sha256": "c025d1651ed36958e06068e2975414d3c2e5e3d601726708b4dfed1bcc32fddf"
+          },
+          "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/hair-textured-quiff/views/front"
+        },
+        {
+          "role": "left",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/left.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 101396,
+            "sha256": "88b3ca56f13393219a4826fe9e18cbc310dde82a462f29e136c42e7a5d086dd1"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/thumbnails/left.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 11826,
+            "sha256": "113452f98a5d9c5c2bd1ddfbc1a1b872ad12b43f07a610cae42e7a8bd46acc6e"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/originals/left.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2159933,
+            "sha256": "26de2254e797d2f64d5688117f597abf954e39be554249b06e17537a502e6bb1"
+          },
+          "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/hair-textured-quiff/views/left"
+        },
+        {
+          "role": "right",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/right.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 97868,
+            "sha256": "792680ea093a85e7cc1a6e43cbdb924cc5fe262fd1684afce728b5d1bc9adda6"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/thumbnails/right.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 11666,
+            "sha256": "d17b3844911de472754b50e3e86e0afc87b728133ab44bcf30527793eff8ffdc"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/originals/right.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2147100,
+            "sha256": "cf0cc91a54c28c62967b784768baea11b6a003f6ce557fcd2ef9d9fcc6398e32"
+          },
+          "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/hair-textured-quiff/views/right"
+        },
+        {
+          "role": "back",
+          "display_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/back.webp",
+            "format": "WEBP",
+            "width": 1024,
+            "height": 1024,
+            "bytes": 115626,
+            "sha256": "b4d6b379b4d91915859f1a7c70e1ef3066129fed3b5dbe5eb00626e77462e917"
+          },
+          "thumbnail_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/thumbnails/back.webp",
+            "format": "WEBP",
+            "width": 384,
+            "height": 384,
+            "bytes": 12964,
+            "sha256": "8cd93778f7a45806a21dd5643ed043d0cf28753f7e9c3beb23e9e7b45ed846d7"
+          },
+          "master_asset": {
+            "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/originals/back.png",
+            "format": "PNG",
+            "width": 1254,
+            "height": 1254,
+            "bytes": 2178327,
+            "sha256": "2fe5cb3d11b6ca423307b15311ef8a3865eb7d68b72537639764de1ebd0f52a9"
+          },
+          "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/hair-textured-quiff/views/back"
+        }
+      ],
+      "additional_master_assets": [],
+      "generation_provenance": {
+        "provider": "Codex built-in image_gen",
+        "model": "not exposed by generation tool",
+        "origin": "AI-generated synthetic illustration",
+        "generated_at": "2027-01-01",
+        "rights": {
+          "internal_use": "draft internal review only",
+          "publication": "pending",
+          "training": "pending",
+          "professional_accuracy_review": "pending",
+          "customer_disclosure": "identify as AI-generated synthetic reference"
+        },
+        "generation_briefs_ref": "docs/validation/appearance_data/da05b_batch02/DA05B_BATCH02_GENERATION_BRIEFS.json"
+      },
+      "lifecycle": "draft",
+      "customer_eligible": false,
+      "is_rankable": false,
+      "professional_construction_review": "pending",
+      "usage_rights_clearance": "pending",
+      "release_authorization": "pending",
+      "ingestion_validation": "draft package pin reconciled to active merged corpus v4; no catalogue record created",
+      "version_reconciliation": {
+        "from_version": 1,
+        "to_version": 4,
+        "canonical_identity_unchanged": true,
+        "construction_profile_unchanged": true,
+        "claim_reference_identity_set_unchanged": true,
+        "supporting_rule_revision_updated": "rule-hair-crown-side-volume: 1 -> 4",
+        "new_active_claim_id": "draft-ke6-r03-textured-quiff-construction",
+        "assessment": "Existing four-view set and supplemental notes remain compatible with the v4 construction and limitations; all approval and eligibility states remain draft/pending."
+      }
+    }
+  ],
+  "release_boundary": {
+    "lifecycle": "draft",
+    "customer_eligible": false,
+    "ranking_authorized": false,
+    "professional_review": "pending",
+    "usage_rights_clearance": "pending",
+    "production_release_authorized": false,
+    "benchmark_cases": "reuse the five existing DA01 cases"
+  },
+  "asset_file_counts": {
+    "display_webp": 56,
+    "thumbnail_webp": 56,
+    "per_view_master_png": 56,
+    "additional_reference_sheet_master_png": 2,
+    "total_files": 170
+  },
+  "version_reconciliation": {
+    "canonical_id": "hair-textured-quiff",
+    "doc_id": "term-hair-textured-quiff",
+    "previous_version": 1,
+    "active_version": 4,
+    "result": "compatible; package pins reconciled without changing visual assets",
+    "status": "draft"
+  }
+}

@@ -1,0 +1,613 @@
+{
+  "format": "fansivibe-da05c-draft-package/1",
+  "title": "DA-05C Remaining Appearance Candidates — Batch 03",
+  "created_at": "2027-01-01",
+  "source_dataset": "docs/validation/appearance_data/ADI02_PILOT_15_APPEARANCE_DATASET.json",
+  "development_ingestion": {
+    "performed_in_this_batch": false,
+    "reuse": "Four exact version-1 draft terms already exist in registered dev_knowledge overlay archives. Existing 34-batch overlay verification passed. No registry, archive, or lifecycle changes were made.",
+    "customer_projection": "Overlay-only identities remain excluded."
+  },
+  "candidate_count": 4,
+  "resolved_candidate_count": 4,
+  "held_candidate_count": 1,
+  "display_asset_count": 16,
+  "original_master_count": 16,
+  "thumbnail_count": 16,
+  "lifecycle": "draft",
+  "customer_eligible": false,
+  "ranking_authorized": false,
+  "production_release_authorized": false,
+  "candidates": [
+    {
+      "record_id": "adi02-slick-back",
+      "display_name": "Classic Slick Back",
+      "canonical_id": "hair-classic-slick-back",
+      "canonical_doc_id": "term-hair-classic-slick-back",
+      "document_version": 1,
+      "identity_resolution": {
+        "development_overlay": "exact canonical draft resolved by current merged development index",
+        "customer_projection": "not eligible; overlay-only draft is excluded from customer projection",
+        "status": "draft"
+      },
+      "knowledge_document": {
+        "canonical_id": "hair-classic-slick-back",
+        "claims": [
+          {
+            "applicability": {
+              "scope": "Within the documented construction example only."
+            },
+            "claim_id": "draft-ke6-create-prep-ke6-034",
+            "claim_type": "construction",
+            "evidence": [
+              {
+                "kind": "external",
+                "locator": "Steps 2–5, back and sides, top length, neckline and brushing back",
+                "reference": "https://wahlusa.com/how-to/haircutting/mens-haircuts/slick-back"
+              },
+              {
+                "kind": "external",
+                "locator": "The Vanguard, Build it, straight and wave-retaining drying options",
+                "reference": "https://www.reuzel.com/blogs/news/the-vanguard"
+              }
+            ],
+            "limitations": [
+              "Example. Transition independent."
+            ],
+            "statement": "The documented graduated slick-back preserves the greatest reach at the front and blends a backward-directed top into the back.",
+            "support": "limited",
+            "uncertainty": "Limited to the cited examples; no universal thresholds or suitability established."
+          }
+        ],
+        "doc_id": "term-hair-classic-slick-back",
+        "doc_type": "term",
+        "entity_kind": "hair",
+        "language": "en",
+        "payload": {
+          "construction_notes": "{\"direction\": \"backward\", \"regions\": {\"front\": {\"length\": \"retained\"}, \"top\": {\"connection\": \"blended\"}}}",
+          "name": "Classic slick-back",
+          "profile": {
+            "claim_references": [
+              {
+                "claim_id": "slick-back-front-to-crown-length",
+                "doc_id": "rule-hairstyle-slick-back-front-to-crown-length",
+                "essential": true,
+                "revision": 1,
+                "role": "construction"
+              }
+            ],
+            "construction": {
+              "direction": "backward",
+              "regions": {
+                "front": {
+                  "length": "retained"
+                },
+                "top": {
+                  "connection": "blended"
+                }
+              }
+            },
+            "construction_class": "cut_and_finish",
+            "family": "swept",
+            "variation_axes": [
+              "regional_length",
+              "finish"
+            ]
+          },
+          "style": "Classic slick-back"
+        },
+        "provenance": {
+          "confidence": null,
+          "source": "KE4.1 staged proposal",
+          "source_type": "INFERRED"
+        },
+        "status": "draft",
+        "version": 1
+      },
+      "source_evidence": [
+        {
+          "title": "How to Do a Slick Back Haircut | Wahl USA",
+          "reference": "https://wahlusa.com/how-to/haircutting/mens-haircuts/slick-back",
+          "supports_or_limits": "Manufacturer tutorial with one longer-front graduated example; numeric length/guard instructions are example-specific, not universal.",
+          "claim_scope": "descriptive/construction example only; no personalized suitability or ranking"
+        },
+        {
+          "title": "The Vanguard | Reuzel",
+          "reference": "https://www.reuzel.com/blogs/news/the-vanguard",
+          "supports_or_limits": "Named brushed-back styling example; not a suitability or maintenance guarantee.",
+          "claim_scope": "descriptive/construction example only; no personalized suitability or ranking"
+        }
+      ],
+      "supplemental_notes": {
+        "construction": "Top is directed backward. The existing cited example keeps the greatest reach at the front and blends toward the back; side transition is variable.",
+        "customer_observations_required": [
+          [
+            "Relaxed dry front and crown fall",
+            "Natural direction, cowlicks and any parting",
+            "Front reach and side/back transition wanted",
+            "Daily styling routine and time preference"
+          ]
+        ],
+        "explicit_unknowns": [
+          "No universal minimum length",
+          "No universal texture or density threshold",
+          "No guaranteed hold or maintenance interval",
+          "Suitability not established"
+        ],
+        "existing_practical_requirements": {
+          "hair_texture": "not established by this identity record",
+          "density": "not established by this identity record",
+          "length": "regional qualitative requirements only; see construction profile"
+        },
+        "existing_conditional_suitability": {
+          "status": "not_established",
+          "claims": [],
+          "reason": "No universal face-shape or percentage prescription; assess the stated regional construction and the individual’s observed growth/length."
+        },
+        "existing_barber_instructions": [
+          "The documented graduated slick-back preserves the greatest reach at the front and blends a backward-directed top into the back."
+        ],
+        "existing_maintenance": [],
+        "professional_review_questions": [
+          "Confirm backward top direction and front-to-crown silhouette",
+          "Confirm side/back blend is one example, not a required identity feature",
+          "Qualified barber must judge construction accuracy"
+        ]
+      },
+      "limitations": [
+        "Example. Transition independent."
+      ],
+      "asset_metadata_ref": "assets/hair-classic-slick-back/metadata.json",
+      "professional_review": "pending",
+      "usage_rights_clearance": "pending",
+      "release_authorization": "pending"
+    },
+    {
+      "record_id": "adi02-curtains",
+      "display_name": "Middle-part Curtains",
+      "canonical_id": "hair-middle-part-curtains",
+      "canonical_doc_id": "term-hair-middle-part-curtains",
+      "document_version": 1,
+      "identity_resolution": {
+        "development_overlay": "exact canonical draft resolved by current merged development index",
+        "customer_projection": "not eligible; overlay-only draft is excluded from customer projection",
+        "status": "draft"
+      },
+      "knowledge_document": {
+        "canonical_id": "hair-middle-part-curtains",
+        "claims": [
+          {
+            "applicability": {
+              "scope": "Within the documented construction example only."
+            },
+            "claim_id": "draft-ke6-create-prep-ke6-030",
+            "claim_type": "construction",
+            "evidence": [
+              {
+                "kind": "external",
+                "locator": "Refresh and Revitalize, curtain section, centre parting and short-to-long side sections",
+                "reference": "https://www.samvilla.com/blogs/hair-tutorials/rock-haircut-refresh"
+              }
+            ],
+            "limitations": [
+              "Example. Central part without fringe panels is broader."
+            ],
+            "statement": "The cited curtains construction uses a central opening with shorter inner front pieces and longer outer sections to form the two panels.",
+            "support": "limited",
+            "uncertainty": "Limited to the cited examples; no universal thresholds or suitability established."
+          }
+        ],
+        "doc_id": "term-hair-middle-part-curtains",
+        "doc_type": "term",
+        "entity_kind": "hair",
+        "language": "en",
+        "payload": {
+          "construction_notes": "{\"part_placement\": \"center\", \"regions\": {\"fringe\": {\"arrangement\": \"defined_fringe\"}}}",
+          "name": "Middle-part curtains",
+          "profile": {
+            "claim_references": [
+              {
+                "claim_id": "parted-curtain-fringe-construction",
+                "doc_id": "rule-hairstyle-parted-curtain-fringe-construction",
+                "essential": true,
+                "revision": 1,
+                "role": "construction"
+              }
+            ],
+            "construction": {
+              "part_placement": "center",
+              "regions": {
+                "fringe": {
+                  "arrangement": "defined_fringe"
+                }
+              }
+            },
+            "construction_class": "cut_and_finish",
+            "family": "parted",
+            "variation_axes": [
+              "part_placement",
+              "regional_length"
+            ]
+          },
+          "style": "Middle-part curtains"
+        },
+        "provenance": {
+          "confidence": null,
+          "source": "KE4.1 staged proposal",
+          "source_type": "INFERRED"
+        },
+        "status": "draft",
+        "version": 1
+      },
+      "source_evidence": [
+        {
+          "title": "Curtain Trend for Mens Hair – 90s Hair | Free Salon Education",
+          "reference": "https://freesaloneducation.com/blogs/education/curtain-trend-for-mens-hair-90s-hair",
+          "supports_or_limits": "Men’s curtain fringe and center-part construction tutorial example; no universal length/suitability. Its tutorial does not establish the precise inner-versus-outer panel-length relationship.",
+          "claim_scope": "descriptive/construction example only; no personalized suitability or ranking"
+        },
+        {
+          "title": "Curtain Hair Is Taking Over – Learn to Style it Yourself! | Gatsby",
+          "reference": "https://www.gatsbyglobal.com/en/technique/curtain-hair-for-men/",
+          "supports_or_limits": "Fringe length and center-part styling example; not a universal cut construction.",
+          "claim_scope": "descriptive/construction example only; no personalized suitability or ranking"
+        },
+        {
+          "title": "Prior ADI-02 citation: Rock Haircut Refresh | Sam Villa",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/rock-haircut-refresh",
+          "supports_or_limits": "Current page no longer clearly supports the cited men’s curtain construction; retain as prior citation but do not rely on it alone.",
+          "claim_scope": "descriptive/construction example only; no personalized suitability or ranking"
+        }
+      ],
+      "supplemental_notes": {
+        "construction": "Central opening with two defined fringe panels; existing draft construction distinguishes shorter inner front sections and longer outer sections.",
+        "customer_observations_required": [
+          [
+            "Relaxed dry fall at front and temples",
+            "Natural center/near-center direction and cowlicks",
+            "Desired panel length, opening position and edge",
+            "Texture, shrinkage and styling routine"
+          ]
+        ],
+        "explicit_unknowns": [
+          "Exact length and panel endpoint unspecified",
+          "Natural texture, density and suitability not established",
+          "Maintenance time or schedule unknown",
+          "The specific shorter-inner/longer-outer panel relationship remains a limited draft example and needs qualified confirmation; current accessible sources do not establish it as universal."
+        ],
+        "existing_practical_requirements": {
+          "hair_texture": "not established by this identity record",
+          "density": "not established by this identity record",
+          "length": "regional qualitative requirements only; see construction profile"
+        },
+        "existing_conditional_suitability": {
+          "status": "not_established",
+          "claims": [],
+          "reason": "No universal face-shape or percentage prescription; assess the stated regional construction and the individual’s observed growth/length."
+        },
+        "existing_barber_instructions": [
+          "The cited curtains construction uses a central opening with shorter inner front pieces and longer outer sections to form the two panels."
+        ],
+        "existing_maintenance": [],
+        "professional_review_questions": [
+          "Confirm center opening and two distinct fringe panels",
+          "Check side/rear views do not imply universal fade or panel length",
+          "Qualified reviewer to confirm this specific draft construction"
+        ]
+      },
+      "limitations": [
+        "Example. Central part without fringe panels is broader."
+      ],
+      "asset_metadata_ref": "assets/hair-middle-part-curtains/metadata.json",
+      "professional_review": "pending",
+      "usage_rights_clearance": "pending",
+      "release_authorization": "pending"
+    },
+    {
+      "record_id": "adi02-bro-flow",
+      "display_name": "Bro Flow",
+      "canonical_id": "hair-bro-flow",
+      "canonical_doc_id": "term-hair-bro-flow",
+      "document_version": 1,
+      "identity_resolution": {
+        "development_overlay": "exact canonical draft resolved by current merged development index",
+        "customer_projection": "not eligible; overlay-only draft is excluded from customer projection",
+        "status": "draft"
+      },
+      "knowledge_document": {
+        "canonical_id": "hair-bro-flow",
+        "claims": [
+          {
+            "applicability": {
+              "scope": "Bro flow with layered backward/sideward movement"
+            },
+            "claim_id": "draft-cons-term-bro-flow",
+            "claim_type": "construction",
+            "evidence": [
+              {
+                "kind": "external",
+                "locator": "Flow hairstyles - bro flow construction",
+                "reference": "https://www.barberstake.com/blog/flow-hairstyles/"
+              }
+            ],
+            "limitations": [
+              "One barber-focused editorial source supplied by the user; not independently inspected. | Exact layer counts, lengths and finish are not fixed."
+            ],
+            "statement": "Layered construction with natural sideward/backward movement and retained volume; longer flow keeps side length at the ears and rear length near the collar.",
+            "support": "limited",
+            "uncertainty": "The source does not establish universal lengths or suitability."
+          }
+        ],
+        "doc_id": "term-hair-bro-flow",
+        "doc_type": "term",
+        "entity_kind": "hair",
+        "language": "en",
+        "payload": {
+          "construction_notes": "{\"direction\":\"backward\",\"finish\":\"loose\",\"regions\":{\"back\":{\"length\":\"retained\"},\"sides\":{\"length\":\"retained\"}}}",
+          "name": "Bro flow",
+          "profile": {
+            "claim_references": [
+              {
+                "claim_id": "draft-cons-rule-hairstyle-bro-flow-layered-movement",
+                "doc_id": "rule-hairstyle-bro-flow-layered-movement",
+                "essential": true,
+                "revision": 1,
+                "role": "construction"
+              },
+              {
+                "claim_id": "draft-cons-rule-hairstyle-flow-longer-side-and-rear-retention",
+                "doc_id": "rule-hairstyle-flow-longer-side-and-rear-retention",
+                "essential": false,
+                "revision": 1,
+                "role": "construction"
+              }
+            ],
+            "construction": {
+              "direction": "backward",
+              "finish": "loose",
+              "regions": {
+                "back": {
+                  "length": "retained"
+                },
+                "sides": {
+                  "length": "retained"
+                }
+              }
+            },
+            "construction_class": "cut_and_finish",
+            "family": "swept",
+            "variation_axes": [
+              "regional_length",
+              "internal_layers",
+              "finish"
+            ]
+          },
+          "style": "Bro flow"
+        },
+        "provenance": {
+          "confidence": null,
+          "source": "KE4.1 staged proposal",
+          "source_type": "INFERRED"
+        },
+        "status": "draft",
+        "version": 1
+      },
+      "source_evidence": [
+        {
+          "title": "The Flow Haircut: A Barber’s Guide | Barber’s Take",
+          "reference": "https://www.barberstake.com/blog/flow-hairstyles/",
+          "supports_or_limits": "Layered side/backward movement, volume and variable side/back treatments; current page identifies barber authors/reviewer, but the examples do not create universal length or suitability.",
+          "claim_scope": "descriptive/construction example only; no personalized suitability or ranking"
+        }
+      ],
+      "supplemental_notes": {
+        "construction": "Layered loose sideward/backward movement with retained side and rear length. Transitions and length vary; this is not simply a uniform grown-out shape.",
+        "customer_observations_required": [
+          [
+            "Current dry shape and movement at top, sides and rear",
+            "Natural wave/curl pattern and shrinkage",
+            "Desired length around ears and collar",
+            "Growth direction, styling routine and acceptable maintenance"
+          ]
+        ],
+        "explicit_unknowns": [
+          "Exact layer count, length and finish are not fixed",
+          "No universal texture/density suitability",
+          "No guaranteed styling effort or maintenance schedule"
+        ],
+        "existing_practical_requirements": {
+          "hair_texture": "not established by this identity record",
+          "density": "not established by this identity record",
+          "length": "regional qualitative requirements only; see construction profile"
+        },
+        "existing_conditional_suitability": {
+          "status": "not_established",
+          "claims": [],
+          "reason": "No universal face-shape or percentage prescription; assess the stated regional construction and the individual’s observed growth/length."
+        },
+        "existing_barber_instructions": [
+          "Layered construction with natural sideward/backward movement and retained volume; longer flow keeps side length at the ears and rear length near the collar."
+        ],
+        "existing_maintenance": [],
+        "professional_review_questions": [
+          "Confirm side and rear retained length and natural flow",
+          "Ensure no short fade/crop is implied as required",
+          "Qualified reviewer to judge silhouette and layer construction"
+        ]
+      },
+      "limitations": [
+        "One barber-focused editorial source supplied by the user; not independently inspected. | Exact layer counts, lengths and finish are not fixed."
+      ],
+      "asset_metadata_ref": "assets/hair-bro-flow/metadata.json",
+      "professional_review": "pending",
+      "usage_rights_clearance": "pending",
+      "release_authorization": "pending"
+    },
+    {
+      "record_id": "adi02-side-part",
+      "display_name": "Classic Side Part",
+      "canonical_id": "hair-classic-side-part",
+      "canonical_doc_id": "term-hair-classic-side-part",
+      "document_version": 1,
+      "identity_resolution": {
+        "development_overlay": "exact canonical draft resolved by current merged development index",
+        "customer_projection": "not eligible; overlay-only draft is excluded from customer projection",
+        "status": "draft"
+      },
+      "knowledge_document": {
+        "canonical_id": "hair-classic-side-part",
+        "claims": [
+          {
+            "applicability": {
+              "scope": "Within the documented construction example only."
+            },
+            "claim_id": "draft-ke6-create-prep-ke6-026",
+            "claim_type": "construction",
+            "evidence": [
+              {
+                "kind": "external",
+                "locator": "What is a Side Part?; Steps 1–3, natural fall and retained top length",
+                "reference": "https://wahlusa.com/how-to/haircutting/mens-haircuts/side-part"
+              },
+              {
+                "kind": "external",
+                "locator": "Natural-part redirection discussion and centre-part styling example",
+                "reference": "https://www.samvilla.com/blogs/hair-tutorials/sleek-and-chic-center-part"
+              }
+            ],
+            "limitations": [
+              "Example. Operational card represents one tapered build."
+            ],
+            "statement": "In the documented tapered side-part construction, retained front length can sweep sideways over shorter sides. The part follows the natural split.",
+            "support": "limited",
+            "uncertainty": "Limited to the cited examples; no universal thresholds or suitability established."
+          }
+        ],
+        "doc_id": "term-hair-classic-side-part",
+        "doc_type": "term",
+        "entity_kind": "hair",
+        "language": "en",
+        "payload": {
+          "construction_notes": "{\"part_placement\": \"side\", \"regions\": {\"front\": {\"length\": \"retained\"}, \"sides\": {\"length\": \"compact\"}}}",
+          "name": "Classic side part",
+          "profile": {
+            "claim_references": [
+              {
+                "claim_id": "classic-natural-side-part-profile",
+                "doc_id": "rule-hairstyle-classic-natural-side-part-profile",
+                "essential": true,
+                "revision": 1,
+                "role": "construction"
+              }
+            ],
+            "construction": {
+              "part_placement": "side",
+              "regions": {
+                "front": {
+                  "length": "retained"
+                },
+                "sides": {
+                  "length": "compact"
+                }
+              }
+            },
+            "construction_class": "cut_and_finish",
+            "family": "parted",
+            "variation_axes": [
+              "part_placement",
+              "regional_length"
+            ]
+          },
+          "style": "Classic side part"
+        },
+        "provenance": {
+          "confidence": null,
+          "source": "KE4.1 staged proposal",
+          "source_type": "INFERRED"
+        },
+        "status": "draft",
+        "version": 1
+      },
+      "source_evidence": [
+        {
+          "title": "How to Do a Side Part Haircut | Wahl USA",
+          "reference": "https://wahlusa.com/how-to/haircutting/mens-haircuts/side-part",
+          "supports_or_limits": "Natural part direction, longer top/front, shorter sides/back and side-swept bang styling; guard sizes are example-specific.",
+          "claim_scope": "descriptive/construction example only; no personalized suitability or ranking"
+        },
+        {
+          "title": "Sleek and Chic: Center Part | Sam Villa",
+          "reference": "https://www.samvilla.com/blogs/hair-tutorials/sleek-and-chic-center-part",
+          "supports_or_limits": "Natural part/redirection discussion only; does not equate side-part and center-part identities.",
+          "claim_scope": "descriptive/construction example only; no personalized suitability or ranking"
+        }
+      ],
+      "supplemental_notes": {
+        "construction": "Natural side part with retained front/top swept across and shorter sides/back in one documented tapered build.",
+        "customer_observations_required": [
+          [
+            "Natural part and dry direction",
+            "Front fall and cowlick or split",
+            "Desired sweep, part location and side/back transition",
+            "Texture and normal styling routine"
+          ]
+        ],
+        "explicit_unknowns": [
+          "No universal lengths or guard sizes",
+          "No universal texture/density threshold",
+          "No suitability or maintenance duration established"
+        ],
+        "existing_practical_requirements": {
+          "hair_texture": "not established by this identity record",
+          "density": "not established by this identity record",
+          "length": "regional qualitative requirements only; see construction profile"
+        },
+        "existing_conditional_suitability": {
+          "status": "not_established",
+          "claims": [],
+          "reason": "No universal face-shape or percentage prescription; assess the stated regional construction and the individual’s observed growth/length."
+        },
+        "existing_barber_instructions": [
+          "In the documented tapered side-part construction, retained front length can sweep sideways over shorter sides. The part follows the natural split."
+        ],
+        "existing_maintenance": [],
+        "professional_review_questions": [
+          "Confirm visible natural side part, not a hard razor line",
+          "Confirm this side-part example is not mapped to Ivy League",
+          "Qualified reviewer to judge part and transition consistency"
+        ]
+      },
+      "limitations": [
+        "Example. Operational card represents one tapered build."
+      ],
+      "asset_metadata_ref": "assets/hair-classic-side-part/metadata.json",
+      "professional_review": "pending",
+      "usage_rights_clearance": "pending",
+      "release_authorization": "pending"
+    }
+  ],
+  "held_candidates": [
+    {
+      "record_id": "adi02-curly-taper",
+      "requested_label": "Curly Taper",
+      "canonical_id": null,
+      "reason": "No exact canonical term or registered draft record; do not map to generic taper, curly hair, or another construction.",
+      "required_next_evidence": "An identity owner must establish the exact construction and source-backed draft identity before visuals are generated.",
+      "visuals_generated": false
+    }
+  ],
+  "visual_review": {
+    "status": "internal generated-image inspection only",
+    "checks": [
+      "viewpoint and role order",
+      "visible construction/direction",
+      "mannequin and lighting consistency",
+      "texture and side/back transitions"
+    ],
+    "limitations": [
+      "Generated images do not establish professional haircut accuracy.",
+      "Qualified barber review pending.",
+      "Usage-rights clearance and publication authorization pending."
+    ]
+  }
+}

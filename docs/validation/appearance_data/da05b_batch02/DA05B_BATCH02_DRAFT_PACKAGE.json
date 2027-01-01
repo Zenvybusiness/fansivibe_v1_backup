@@ -1,0 +1,756 @@
+{
+  "title": "DA-05B Parallel Fashion Knowledge and Visual Collection — Batch 2",
+  "format": "fansivibe-da05b-draft-batch/1",
+  "created_at": "2027-01-01",
+  "source_dataset": "docs/validation/appearance_data/ADI02_PILOT_15_APPEARANCE_DATASET.json",
+  "candidate_count": 5,
+  "resolved_candidate_count": 3,
+  "held_candidate_count": 2,
+  "display_asset_count": 12,
+  "original_master_count": 12,
+  "thumbnail_count": 12,
+  "lifecycle": "draft",
+  "customer_eligible": false,
+  "ranking_authorized": false,
+  "production_release_authorized": false,
+  "candidates": [
+    {
+      "record_id": "adi02-quiff",
+      "requested_label": "Quiff",
+      "display_name": "Textured Quiff",
+      "canonical_id": "hair-textured-quiff",
+      "knowledge_document": {
+        "canonical_id": "hair-textured-quiff",
+        "claims": [
+          {
+            "applicability": {
+              "scope": "Textured-quiff intake where front lift, top separation and side join are observed."
+            },
+            "claim_id": "draft-ke6-r03-textured-quiff-construction",
+            "claim_type": "construction",
+            "evidence": [
+              {
+                "kind": "external",
+                "locator": "Definition and comparison",
+                "reference": "https://academy.cadmen.ca/post/mens-quiff-haircut-guide"
+              }
+            ],
+            "limitations": [
+              "One academy example; no universal angle, length or hold requirement; a fade is not implied."
+            ],
+            "statement": "A documented textured-quiff example raises the front section into an angled rearward sweep with a separated top finish; a textured finish does not require a particular fade.",
+            "support": "limited",
+            "uncertainty": "Source-specific example; other quiff variants vary."
+          }
+        ],
+        "doc_id": "term-hair-textured-quiff",
+        "doc_type": "term",
+        "entity_kind": "hair",
+        "language": "en",
+        "payload": {
+          "name": "Textured quiff",
+          "profile": {
+            "claim_references": [
+              {
+                "claim_id": "lifted-quiff-construction",
+                "doc_id": "rule-hairstyle-lifted-quiff-construction",
+                "essential": true,
+                "revision": 1,
+                "role": "construction"
+              },
+              {
+                "claim_id": "lifted-style-dry-hold-check",
+                "doc_id": "rule-hairstyle-lifted-style-dry-hold-check",
+                "essential": false,
+                "revision": 1,
+                "role": "feasibility"
+              },
+              {
+                "claim_id": "hair-crown-side-volume",
+                "doc_id": "rule-hair-crown-side-volume",
+                "essential": false,
+                "revision": 4,
+                "role": "visual_effect"
+              },
+              {
+                "claim_id": "daily-direction-reset-and-lift",
+                "doc_id": "rule-hairstyle-feasibility-daily-direction-reset-and-lift",
+                "essential": false,
+                "revision": 1,
+                "role": "styling"
+              },
+              {
+                "claim_id": "crop-to-quiff-to-backward-lift",
+                "doc_id": "rule-hairstyle-transformation-crop-to-quiff-to-backward-lift",
+                "essential": false,
+                "revision": 1,
+                "role": "transformation"
+              },
+              {
+                "claim_id": "outline-transition-and-top-upkeep",
+                "doc_id": "rule-hairstyle-feasibility-outline-transition-and-top-upkeep",
+                "essential": false,
+                "revision": 1,
+                "role": "maintenance"
+              }
+            ],
+            "construction": {
+              "finish": "separated",
+              "regions": {
+                "front": {
+                  "direction": "upward",
+                  "volume": "lifted"
+                },
+                "sides": {
+                  "connection": null
+                },
+                "top": {
+                  "arrangement": "separated"
+                }
+              },
+              "volume_placement": "front"
+            },
+            "construction_class": "cut_and_finish",
+            "family": "lifted",
+            "variation_axes": [
+              "volume",
+              "transition",
+              "finish",
+              "regional_length"
+            ]
+          },
+          "style": "Textured quiff"
+        },
+        "provenance": {
+          "confidence": null,
+          "source": "Fansivibe K6/K7 referenced draft claims; R9Q-C scoped source verification; R9Q-C scoped source verification; R9Q-C scoped source verification",
+          "source_type": "INFERRED"
+        },
+        "status": "draft",
+        "version": 4
+      },
+      "identity_resolution": {
+        "status": "exact",
+        "resolver_canonical_id": "hair-textured-quiff",
+        "resolver_status": "resolved",
+        "eligible": false
+      },
+      "pilot_dataset_reference": {
+        "record_id": "adi02-quiff",
+        "document_version": 4,
+        "note": "Existing ADI-02 candidate record. Current FFO document above is authoritative for this package."
+      },
+      "source_requirements": {
+        "hair_or_beard_requirements": {
+          "hair_texture": "not established by this identity record",
+          "density": "not established by this identity record",
+          "length": "regional qualitative requirements only; see construction profile"
+        },
+        "conditional_suitability": {
+          "status": "not_established",
+          "claims": [],
+          "reason": "No universal face-shape or percentage prescription; assess the stated regional construction and the individual’s observed growth/length."
+        },
+        "practical_limitations": [
+          "One academy example; no universal angle, length or hold requirement; a fade is not implied."
+        ],
+        "barber_or_trimming_instructions": [
+          "A documented textured-quiff example raises the front section into an angled rearward sweep with a separated top finish; a textured finish does not require a particular fade."
+        ],
+        "daily_styling_and_maintenance": [],
+        "relevant_alternatives": [],
+        "knowledge_eligibility": {
+          "status": "draft",
+          "customer_eligible": false,
+          "note": "Draft knowledge; not customer-eligible."
+        }
+      },
+      "supplemental_notes": {
+        "construction": "Front-focused upward lift and volume with separated top texture. Side connection and transition are variable, not identity requirements.",
+        "variation": "Blended and disconnected side treatments are represented as variations; no fade or undercut is mandatory.",
+        "practical": "Compare usual dry front direction and crown behaviour; observe front reach and resting shape before discussing styling. Product and hold examples remain source-specific.",
+        "observations": [
+          "dry front growth direction and relaxed fall",
+          "front reach and natural texture/shape",
+          "crown/side join and requested transition",
+          "current styling routine and time preference"
+        ],
+        "unknown": [
+          "texture-specific feasibility",
+          "density",
+          "individual dry hold",
+          "minimum length",
+          "maintenance interval and guarantee"
+        ],
+        "sources": [
+          {
+            "url": "https://www.gatsbyglobal.com/en/technique/essential-guide-quiff-hairstyles-men-variations-styling/",
+            "support": "Existing draft construction rule source; quiff lift and blended/disconnected transition examples, no universal styling promise."
+          },
+          {
+            "url": "https://manforhimself.com/mens-hairstyles/textured-quiff-with-high-hold/",
+            "support": "Barber-authored example keeps front length, lifts fringe, adds separated texture and uses softer blended sides; example only, product/maintenance ratings not generalized."
+          }
+        ],
+        "review": [
+          "Confirm front-focused lift and top separation are visible across all views.",
+          "Confirm sides/back do not imply a required fade or a universal length."
+        ]
+      },
+      "visual_assets": {
+        "metadata_key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/metadata.json",
+        "view_count": 4,
+        "status": "draft_internal_review"
+      },
+      "professional_review": "pending",
+      "usage_rights_clearance": "pending",
+      "release_authorization": "pending"
+    },
+    {
+      "record_id": "adi02-goatee",
+      "requested_label": "Goatee",
+      "display_name": "Classic Goatee",
+      "canonical_id": "grooming-classic-goatee",
+      "knowledge_document": {
+        "doc_id": "term-grooming-classic-goatee",
+        "doc_type": "term",
+        "entity_kind": "grooming",
+        "status": "draft",
+        "version": 1,
+        "language": "en",
+        "provenance": {
+          "source": "K8A.1 curated draft grooming construction records; see individual claim evidence",
+          "source_type": "INFERRED",
+          "confidence": null
+        },
+        "canonical_id": "grooming-classic-goatee",
+        "payload": {
+          "style": "Classic goatee",
+          "name": "Classic goatee",
+          "catalog_batch": "grooming-k8a1",
+          "catalog_classification": "independent",
+          "profile": {
+            "family": "goatee",
+            "construction_class": "trimmed",
+            "construction": {
+              "regions": {
+                "chin": {
+                  "coverage": "full",
+                  "length": "short"
+                },
+                "under_lip": {
+                  "coverage": "full",
+                  "length": "short"
+                },
+                "moustache": {
+                  "coverage": "none"
+                },
+                "cheeks": {
+                  "coverage": "none"
+                },
+                "connectors": {
+                  "coverage": "none"
+                }
+              },
+              "outline": "natural"
+            },
+            "variation_axes": [
+              "length",
+              "coverage",
+              "moustache_style"
+            ],
+            "claim_references": [
+              {
+                "doc_id": "rule-grooming-goatee-construction",
+                "revision": 1,
+                "claim_id": "classic-goatee-construction",
+                "role": "construction",
+                "essential": true
+              }
+            ],
+            "terminology_uncertainty": "Some sources include a moustache under the goatee label."
+          }
+        }
+      },
+      "identity_resolution": {
+        "status": "exact",
+        "resolver_canonical_id": "grooming-classic-goatee",
+        "resolver_status": "resolved",
+        "eligible": false
+      },
+      "pilot_dataset_reference": {
+        "record_id": "adi02-goatee",
+        "document_version": 1,
+        "note": "Existing ADI-02 candidate record. Current FFO document above is authoritative for this package."
+      },
+      "source_requirements": {
+        "hair_or_beard_requirements": {
+          "growth_pattern": "not established by this identity record",
+          "density": "not established by this identity record",
+          "regional_coverage": "see construction profile"
+        },
+        "conditional_suitability": {
+          "status": "not_established",
+          "claims": [],
+          "reason": "No universal face-shape or percentage prescription; assess the stated regional construction and the individual’s observed growth/length."
+        },
+        "practical_limitations": [
+          "Moustache inclusion varies by source and shop usage."
+        ],
+        "barber_or_trimming_instructions": [
+          "A goatee is chin hair with the cheeks shaved bare. One reference defines the standard form as chin and soul-patch hair without a moustache, while another treats the moustache as optional or joined; the label alone does not settle upper-lip coverage."
+        ],
+        "daily_styling_and_maintenance": [],
+        "relevant_alternatives": [],
+        "knowledge_eligibility": {
+          "status": "draft",
+          "customer_eligible": false,
+          "note": "Draft knowledge; not customer-eligible."
+        }
+      },
+      "supplemental_notes": {
+        "construction": "Exact existing identity is Classic Goatee: cheeks bare; short chin and under-lip coverage; moustache absent; mouth-corner connectors absent.",
+        "variation": "The unqualified “goatee” family label is inconsistent across sources. Circle beard connects moustache and chin around the mouth; Van Dyke keeps moustache separate; Balbo is separately identified and has its own pointed disconnected construction. This set depicts only Classic Goatee.",
+        "practical": "Observe chin, under-lip, moustache and cheek regions separately, plus both mouth corners. Keep protected facial-hair regions and customer preference explicit.",
+        "observations": [
+          "chin and under-lip coverage",
+          "moustache presence/absence preference",
+          "left/right mouth-corner gaps and cheek coverage",
+          "protected regions and outline preference"
+        ],
+        "unknown": [
+          "regional density and growth pattern",
+          "future growth",
+          "growth time",
+          "maintenance duration",
+          "personal suitability"
+        ],
+        "sources": [
+          {
+            "url": "https://www.beardbrand.com/blogs/urbanbeardsman/goatee-styles",
+            "support": "Standard goatee described as chin/soul-patch without moustache; circle beard joins moustache and chin; Van Dyke remains separated. Source acknowledges broad naming variation."
+          },
+          {
+            "url": "https://www.beardedcolonel.co.uk/beard-styles/goatee/",
+            "support": "Existing FFO claim evidence reference; not independently fetched in this pass."
+          }
+        ],
+        "review": [
+          "Confirm cheeks are clean and moustache/mouth-corner connectors are absent in every view.",
+          "Confirm the visual is the existing Classic Goatee rather than circle beard, Van Dyke, Balbo or another family variation."
+        ]
+      },
+      "visual_assets": {
+        "metadata_key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/metadata.json",
+        "view_count": 4,
+        "status": "draft_internal_review"
+      },
+      "professional_review": "pending",
+      "usage_rights_clearance": "pending",
+      "release_authorization": "pending"
+    },
+    {
+      "record_id": "adi02-balbo",
+      "requested_label": "Balbo",
+      "display_name": "Balbo",
+      "canonical_id": "grooming-balbo-beard",
+      "knowledge_document": {
+        "doc_id": "term-grooming-balbo-beard",
+        "doc_type": "term",
+        "entity_kind": "grooming",
+        "status": "draft",
+        "version": 1,
+        "language": "en",
+        "provenance": {
+          "source": "K8A.1 curated draft grooming construction records; see individual claim evidence",
+          "source_type": "INFERRED",
+          "confidence": null
+        },
+        "canonical_id": "grooming-balbo-beard",
+        "payload": {
+          "style": "Balbo beard",
+          "name": "Balbo beard",
+          "catalog_batch": "grooming-k8a1",
+          "catalog_classification": "independent",
+          "profile": {
+            "family": "goatee",
+            "construction_class": "styled",
+            "construction": {
+              "regions": {
+                "chin": {
+                  "coverage": "full",
+                  "length": "short"
+                },
+                "under_lip": {
+                  "coverage": "full",
+                  "length": "short"
+                },
+                "moustache": {
+                  "coverage": "full",
+                  "length": "short",
+                  "connection": "disconnected"
+                },
+                "cheeks": {
+                  "coverage": "none"
+                }
+              },
+              "outline": "pointed"
+            },
+            "variation_axes": [
+              "coverage",
+              "connection",
+              "moustache_style"
+            ],
+            "claim_references": [
+              {
+                "doc_id": "rule-grooming-goatee-construction",
+                "revision": 1,
+                "claim_id": "balbo-construction",
+                "role": "construction",
+                "essential": true
+              }
+            ],
+            "terminology_uncertainty": "Moustache connection and width vary in common usage."
+          }
+        }
+      },
+      "identity_resolution": {
+        "status": "exact",
+        "resolver_canonical_id": "grooming-balbo-beard",
+        "resolver_status": "resolved",
+        "eligible": false
+      },
+      "pilot_dataset_reference": {
+        "record_id": "adi02-balbo",
+        "document_version": 1,
+        "note": "Existing ADI-02 candidate record. Current FFO document above is authoritative for this package."
+      },
+      "source_requirements": {
+        "hair_or_beard_requirements": {
+          "growth_pattern": "not established by this identity record",
+          "density": "not established by this identity record",
+          "regional_coverage": "see construction profile"
+        },
+        "conditional_suitability": {
+          "status": "not_established",
+          "claims": [],
+          "reason": "No universal face-shape or percentage prescription; assess the stated regional construction and the individual’s observed growth/length."
+        },
+        "practical_limitations": [
+          "Only one reference was reviewed; connection and width vary in common usage."
+        ],
+        "barber_or_trimming_instructions": [
+          "A Balbo is a goatee-and-moustache variation with the goatee shaped like an inverted T and the moustache disconnected; one reference also allows omitting the moustache."
+        ],
+        "daily_styling_and_maintenance": [],
+        "relevant_alternatives": [],
+        "knowledge_eligibility": {
+          "status": "draft",
+          "customer_eligible": false,
+          "note": "Draft knowledge; not customer-eligible."
+        }
+      },
+      "supplemental_notes": {
+        "construction": "Exact existing Balbo draft: cheeks bare, short pointed/inverted-T chin and under-lip hair, full moustache kept disconnected at the mouth corners.",
+        "variation": "Source permits a moustache-omitted variation, but this image specifically depicts a disconnected moustache. It must not be treated as Classic Goatee, Circle Beard or Van Dyke merely because all are goatee-family styles.",
+        "practical": "Inspect both mouth-corner gaps, cheek boundaries, moustache line, chin outline and neckline independently. Do not infer whether the customer can grow this pattern.",
+        "observations": [
+          "regional chin/under-lip and moustache growth",
+          "both mouth-corner connections",
+          "cheek coverage and protected regions",
+          "desired outline and neckline"
+        ],
+        "unknown": [
+          "growth pattern and density",
+          "future coverage",
+          "growth timeline",
+          "maintenance duration",
+          "suitability"
+        ],
+        "sources": [
+          {
+            "url": "https://www.beards.org/balbo.php",
+            "support": "Existing FFO evidence; Balbo is a goatee/moustache variation with separated components and inverted-T-like chin; source notes a moustache-omitted variant."
+          }
+        ],
+        "review": [
+          "Confirm both moustache-to-chin gaps remain visible in all views.",
+          "Confirm chin outline and under-chin view match this specific Balbo exemplar."
+        ]
+      },
+      "visual_assets": {
+        "metadata_key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/metadata.json",
+        "view_count": 4,
+        "status": "draft_internal_review"
+      },
+      "professional_review": "pending",
+      "usage_rights_clearance": "pending",
+      "release_authorization": "pending"
+    },
+    {
+      "record_id": "adi02-slick-back",
+      "requested_label": "Slick Back",
+      "display_name": "Slick Back",
+      "canonical_id": "hair-classic-slick-back",
+      "knowledge_document": {
+        "canonical_id": "hair-classic-slick-back",
+        "claims": [
+          {
+            "applicability": {
+              "scope": "Within the documented construction example only."
+            },
+            "claim_id": "draft-ke6-create-prep-ke6-034",
+            "claim_type": "construction",
+            "evidence": [
+              {
+                "kind": "external",
+                "locator": "Steps 2–5, back and sides, top length, neckline and brushing back",
+                "reference": "https://wahlusa.com/how-to/haircutting/mens-haircuts/slick-back"
+              },
+              {
+                "kind": "external",
+                "locator": "The Vanguard, Build it, straight and wave-retaining drying options",
+                "reference": "https://www.reuzel.com/blogs/news/the-vanguard"
+              }
+            ],
+            "limitations": [
+              "Example. Transition independent."
+            ],
+            "statement": "The documented graduated slick-back preserves the greatest reach at the front and blends a backward-directed top into the back.",
+            "support": "limited",
+            "uncertainty": "Limited to the cited examples; no universal thresholds or suitability established."
+          }
+        ],
+        "doc_id": "term-hair-classic-slick-back",
+        "doc_type": "term",
+        "entity_kind": "hair",
+        "language": "en",
+        "payload": {
+          "construction_notes": "{\"direction\": \"backward\", \"regions\": {\"front\": {\"length\": \"retained\"}, \"top\": {\"connection\": \"blended\"}}}",
+          "name": "Classic slick-back",
+          "profile": {
+            "claim_references": [
+              {
+                "claim_id": "slick-back-front-to-crown-length",
+                "doc_id": "rule-hairstyle-slick-back-front-to-crown-length",
+                "essential": true,
+                "revision": 1,
+                "role": "construction"
+              }
+            ],
+            "construction": {
+              "direction": "backward",
+              "regions": {
+                "front": {
+                  "length": "retained"
+                },
+                "top": {
+                  "connection": "blended"
+                }
+              }
+            },
+            "construction_class": "cut_and_finish",
+            "family": "swept",
+            "variation_axes": [
+              "regional_length",
+              "finish"
+            ]
+          },
+          "style": "Classic slick-back"
+        },
+        "provenance": {
+          "confidence": null,
+          "source": "KE4.1 staged proposal",
+          "source_type": "INFERRED"
+        },
+        "status": "draft",
+        "version": 1
+      },
+      "identity_resolution": {
+        "status": "held_unresolved",
+        "resolver_canonical_id": null,
+        "resolver_status": "unresolved",
+        "current_corpus_document_present": false,
+        "candidate_document_in_ADI02_pilot": true,
+        "reason": "Canonical document exists in prior ADI-02 pilot record v1 but is absent from the current authoritative corpus; Knowledge Resolver returns unknown for the exact canonical ID. No image generated."
+      },
+      "pilot_dataset_reference": {
+        "record_id": "adi02-slick-back",
+        "document_version": 1,
+        "note": "Existing draft pilot candidate only; absent from current FFO Resolver corpus."
+      },
+      "source_requirements": {
+        "hair_or_beard_requirements": {
+          "hair_texture": "not established by this identity record",
+          "density": "not established by this identity record",
+          "length": "regional qualitative requirements only; see construction profile"
+        },
+        "conditional_suitability": {
+          "status": "not_established",
+          "claims": [],
+          "reason": "No universal face-shape or percentage prescription; assess the stated regional construction and the individual’s observed growth/length."
+        },
+        "practical_limitations": [
+          "Example. Transition independent."
+        ],
+        "barber_or_trimming_instructions": [
+          "The documented graduated slick-back preserves the greatest reach at the front and blends a backward-directed top into the back."
+        ],
+        "daily_styling_and_maintenance": [],
+        "relevant_alternatives": [],
+        "knowledge_eligibility": {
+          "status": "draft",
+          "customer_eligible": false,
+          "note": "Draft knowledge; not customer-eligible."
+        }
+      },
+      "existing_sources": [
+        "https://wahlusa.com/how-to/haircutting/mens-haircuts/slick-back",
+        "https://www.reuzel.com/blogs/news/the-vanguard"
+      ],
+      "source_validation_note": "Canonical document exists in prior ADI-02 pilot record v1 but is absent from the current authoritative corpus; Knowledge Resolver returns unknown for the exact canonical ID. No image generated.",
+      "visual_assets": null,
+      "professional_review": "pending",
+      "usage_rights_clearance": "pending",
+      "release_authorization": "pending"
+    },
+    {
+      "record_id": "adi02-curtains",
+      "requested_label": "Curtains",
+      "display_name": "Curtains",
+      "canonical_id": "hair-middle-part-curtains",
+      "knowledge_document": {
+        "canonical_id": "hair-middle-part-curtains",
+        "claims": [
+          {
+            "applicability": {
+              "scope": "Within the documented construction example only."
+            },
+            "claim_id": "draft-ke6-create-prep-ke6-030",
+            "claim_type": "construction",
+            "evidence": [
+              {
+                "kind": "external",
+                "locator": "Refresh and Revitalize, curtain section, centre parting and short-to-long side sections",
+                "reference": "https://www.samvilla.com/blogs/hair-tutorials/rock-haircut-refresh"
+              }
+            ],
+            "limitations": [
+              "Example. Central part without fringe panels is broader."
+            ],
+            "statement": "The cited curtains construction uses a central opening with shorter inner front pieces and longer outer sections to form the two panels.",
+            "support": "limited",
+            "uncertainty": "Limited to the cited examples; no universal thresholds or suitability established."
+          }
+        ],
+        "doc_id": "term-hair-middle-part-curtains",
+        "doc_type": "term",
+        "entity_kind": "hair",
+        "language": "en",
+        "payload": {
+          "construction_notes": "{\"part_placement\": \"center\", \"regions\": {\"fringe\": {\"arrangement\": \"defined_fringe\"}}}",
+          "name": "Middle-part curtains",
+          "profile": {
+            "claim_references": [
+              {
+                "claim_id": "parted-curtain-fringe-construction",
+                "doc_id": "rule-hairstyle-parted-curtain-fringe-construction",
+                "essential": true,
+                "revision": 1,
+                "role": "construction"
+              }
+            ],
+            "construction": {
+              "part_placement": "center",
+              "regions": {
+                "fringe": {
+                  "arrangement": "defined_fringe"
+                }
+              }
+            },
+            "construction_class": "cut_and_finish",
+            "family": "parted",
+            "variation_axes": [
+              "part_placement",
+              "regional_length"
+            ]
+          },
+          "style": "Middle-part curtains"
+        },
+        "provenance": {
+          "confidence": null,
+          "source": "KE4.1 staged proposal",
+          "source_type": "INFERRED"
+        },
+        "status": "draft",
+        "version": 1
+      },
+      "identity_resolution": {
+        "status": "held_unresolved",
+        "resolver_canonical_id": null,
+        "resolver_status": "unresolved",
+        "current_corpus_document_present": false,
+        "candidate_document_in_ADI02_pilot": true,
+        "reason": "Canonical document exists in prior ADI-02 pilot record v1 but is absent from the current authoritative corpus; Knowledge Resolver returns unknown for the exact canonical ID. The recorded Sam Villa URL now serves a different fringe-cut article; the alternative tutorial title confirms a centre-part curtains example but not the full construction. No image generated."
+      },
+      "pilot_dataset_reference": {
+        "record_id": "adi02-curtains",
+        "document_version": 1,
+        "note": "Existing draft pilot candidate only; absent from current FFO Resolver corpus."
+      },
+      "source_requirements": {
+        "hair_or_beard_requirements": {
+          "hair_texture": "not established by this identity record",
+          "density": "not established by this identity record",
+          "length": "regional qualitative requirements only; see construction profile"
+        },
+        "conditional_suitability": {
+          "status": "not_established",
+          "claims": [],
+          "reason": "No universal face-shape or percentage prescription; assess the stated regional construction and the individual’s observed growth/length."
+        },
+        "practical_limitations": [
+          "Example. Central part without fringe panels is broader."
+        ],
+        "barber_or_trimming_instructions": [
+          "The cited curtains construction uses a central opening with shorter inner front pieces and longer outer sections to form the two panels."
+        ],
+        "daily_styling_and_maintenance": [],
+        "relevant_alternatives": [],
+        "knowledge_eligibility": {
+          "status": "draft",
+          "customer_eligible": false,
+          "note": "Draft knowledge; not customer-eligible."
+        }
+      },
+      "existing_sources": [
+        "https://www.samvilla.com/blogs/hair-tutorials/rock-haircut-refresh"
+      ],
+      "source_validation_note": "Canonical document exists in prior ADI-02 pilot record v1 but is absent from the current authoritative corpus; Knowledge Resolver returns unknown for the exact canonical ID. The recorded Sam Villa URL now serves a different fringe-cut article; the alternative tutorial title confirms a centre-part curtains example but not the full construction. No image generated.",
+      "visual_assets": null,
+      "professional_review": "pending",
+      "usage_rights_clearance": "pending",
+      "release_authorization": "pending"
+    }
+  ],
+  "visual_review": {
+    "internally_inspected_generated_images": 12,
+    "same_view_set_assessment": "Subject proportions, neutral studio and lighting remain visually coherent within each set; generated images are not a physically captured turntable, so exact identity continuity remains unverified.",
+    "by_candidate": {
+      "hair-textured-quiff": "Front lift and separated top texture persist in profiles; back view shows crown and nape. No fade or undercut is asserted.",
+      "grooming-classic-goatee": "Cheeks remain bare and moustache absent in all four angles; chin/under-lip patch is visible in front, profiles and neckline.",
+      "grooming-balbo-beard": "Cheeks remain bare; separate moustache gaps and pointed chin construction persist in front, profiles and neckline."
+    },
+    "material_cross_view_mismatch": "None observed in the 12 generated views. Professional construction review remains required.",
+    "professional_construction_review": "pending",
+    "image_usage_rights_clearance": "pending",
+    "publication_authorization": "pending"
+  },
+  "shared_limits": [
+    "No corpus document was modified or promoted.",
+    "All resolved FFO terms are draft v1 and ineligible; supplemental notes do not add decision/ranking claims.",
+    "Slick Back and Curtains are held because current FFO Resolver cannot resolve their existing pilot identities.",
+    "Hair texture/density, regional beard growth, growth forecasts and maintenance durations remain unknown where records do not establish them.",
+    "Generated illustrations are not photographs or professional evidence; rights and publication clearance remain pending."
+  ]
+}

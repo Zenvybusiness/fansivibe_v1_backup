@@ -1,0 +1,143 @@
+{
+  "format": "fansivibe-adi03a-generated-reference/2",
+  "canonical_id": "hair-bro-flow",
+  "canonical_doc_id": "term-hair-bro-flow",
+  "canonical_doc_version": 1,
+  "style_name": "Bro Flow",
+  "status": "draft",
+  "customer_eligible": false,
+  "is_rankable": false,
+  "generated_at": "2027-01-01",
+  "provider": "Codex built-in image_gen",
+  "model": "not exposed by generation tool",
+  "origin": "AI-generated synthetic illustration",
+  "rights": {
+    "internal_use": "draft internal review only",
+    "publication": "pending",
+    "training": "pending",
+    "professional_accuracy_review": "pending",
+    "customer_disclosure": "identify as AI-generated synthetic reference"
+  },
+  "views": [
+    {
+      "view_role": "front",
+      "display_order": 1,
+      "is_primary": true,
+      "original": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-bro-flow/originals/front.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2088935,
+        "sha256": "0a18dd10ed42d8a1908c0340e3b5e5dfd6047b990998cdd2a7ac22c636bcbd6c"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-bro-flow/front.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 90730,
+        "sha256": "6f92ee59b4d5cd591accd219b32b9d8ffa5c4d01215ebad4e0584fb0d0c982e2"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-bro-flow/thumbnails/front.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 12750,
+        "sha256": "83dc5cf2eae1916a5db7b3ab60d7dd0a1c6177f7003c4528e72838f630ed3175"
+      },
+      "generation_brief_ref": "DA05C_BATCH03_GENERATION_BRIEFS.json#/candidates/hair-bro-flow/views/front"
+    },
+    {
+      "view_role": "left",
+      "display_order": 2,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-bro-flow/originals/left.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2174008,
+        "sha256": "32ba580f0d1433ca3aad9bcbc4f3cf71cbde25fd659ee4955a1dd42f48b58ce8"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-bro-flow/left.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 109606,
+        "sha256": "c07fbd9ed39e37dd64ce85e7d416e2069baff804632f681855c212d22d06638d"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-bro-flow/thumbnails/left.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 14386,
+        "sha256": "631767940b73cc33fedf1b95c2c5cc7566471ec392b21ecf6058139d3b70cead"
+      },
+      "generation_brief_ref": "DA05C_BATCH03_GENERATION_BRIEFS.json#/candidates/hair-bro-flow/views/left"
+    },
+    {
+      "view_role": "right",
+      "display_order": 3,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-bro-flow/originals/right.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2161938,
+        "sha256": "f6ea32444a57890ab0e5903434c47f0ff0726e23e8d7abd25ee3edc146940eb9"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-bro-flow/right.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 103264,
+        "sha256": "b18c715316841bd05663510fa0bb74d87797dd1a79b318676503adff9569aa64"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-bro-flow/thumbnails/right.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 13636,
+        "sha256": "45c77e0459fb71cc42828a7477f7dfa467513a9ed80590a505c81e72b81faa2a"
+      },
+      "generation_brief_ref": "DA05C_BATCH03_GENERATION_BRIEFS.json#/candidates/hair-bro-flow/views/right"
+    },
+    {
+      "view_role": "back",
+      "display_order": 4,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-bro-flow/originals/back.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2261553,
+        "sha256": "62fbd014b071945106f81d8a7d6a69ceb2835fe9a85ada27c648c8503cb633d1"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-bro-flow/back.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 124636,
+        "sha256": "da79eef06bf1c2b78e18198627017db9c331a80e74cc20078b9b254b3d266a0f"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-bro-flow/thumbnails/back.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 15150,
+        "sha256": "b3651adb260c50dc3d955a5b379d4ffbf793560f3810fbb1f2c79a45c870e167"
+      },
+      "generation_brief_ref": "DA05C_BATCH03_GENERATION_BRIEFS.json#/candidates/hair-bro-flow/views/back"
+    }
+  ]
+}

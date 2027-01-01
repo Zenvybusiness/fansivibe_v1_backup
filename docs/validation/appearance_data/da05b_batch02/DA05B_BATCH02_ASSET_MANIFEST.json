@@ -1,0 +1,390 @@
+{
+  "title": "DA-05B Batch 2 asset manifest",
+  "format": "fansivibe-da05b-asset-manifest/1",
+  "assets": [
+    {
+      "canonical_id": "hair-textured-quiff",
+      "style_name": "Textured Quiff",
+      "view_role": "front",
+      "display_order": 1,
+      "is_primary": true,
+      "original": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/originals/front.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 1990505,
+        "sha256": "c025d1651ed36958e06068e2975414d3c2e5e3d601726708b4dfed1bcc32fddf"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/front.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 70442,
+        "sha256": "1cfbf3d06e76f0c13fb3ea29da1001eea0573be8b600e5ce17c2c7859a3e29d9"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/thumbnails/front.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 8102,
+        "sha256": "e57953f69a1a0ab8dace92dd5f43892a178ffd6ed6c26102f6c94b97835d21ea"
+      },
+      "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/hair-textured-quiff/views/front"
+    },
+    {
+      "canonical_id": "hair-textured-quiff",
+      "style_name": "Textured Quiff",
+      "view_role": "left",
+      "display_order": 2,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/originals/left.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2159933,
+        "sha256": "26de2254e797d2f64d5688117f597abf954e39be554249b06e17537a502e6bb1"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/left.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 101396,
+        "sha256": "88b3ca56f13393219a4826fe9e18cbc310dde82a462f29e136c42e7a5d086dd1"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/thumbnails/left.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 11826,
+        "sha256": "113452f98a5d9c5c2bd1ddfbc1a1b872ad12b43f07a610cae42e7a8bd46acc6e"
+      },
+      "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/hair-textured-quiff/views/left"
+    },
+    {
+      "canonical_id": "hair-textured-quiff",
+      "style_name": "Textured Quiff",
+      "view_role": "right",
+      "display_order": 3,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/originals/right.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2147100,
+        "sha256": "cf0cc91a54c28c62967b784768baea11b6a003f6ce557fcd2ef9d9fcc6398e32"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/right.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 97868,
+        "sha256": "792680ea093a85e7cc1a6e43cbdb924cc5fe262fd1684afce728b5d1bc9adda6"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/thumbnails/right.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 11666,
+        "sha256": "d17b3844911de472754b50e3e86e0afc87b728133ab44bcf30527793eff8ffdc"
+      },
+      "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/hair-textured-quiff/views/right"
+    },
+    {
+      "canonical_id": "hair-textured-quiff",
+      "style_name": "Textured Quiff",
+      "view_role": "back",
+      "display_order": 4,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/originals/back.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2178327,
+        "sha256": "2fe5cb3d11b6ca423307b15311ef8a3865eb7d68b72537639764de1ebd0f52a9"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/back.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 115626,
+        "sha256": "b4d6b379b4d91915859f1a7c70e1ef3066129fed3b5dbe5eb00626e77462e917"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/textured-quiff/thumbnails/back.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 12964,
+        "sha256": "8cd93778f7a45806a21dd5643ed043d0cf28753f7e9c3beb23e9e7b45ed846d7"
+      },
+      "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/hair-textured-quiff/views/back"
+    },
+    {
+      "canonical_id": "grooming-classic-goatee",
+      "style_name": "Classic Goatee",
+      "view_role": "front",
+      "display_order": 1,
+      "is_primary": true,
+      "original": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/originals/front.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 1965532,
+        "sha256": "0ad3b08dd1017b2a16dede2ed6cafe1801a4545d03be45c2927e415e52736fb1"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/front.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 71184,
+        "sha256": "cd5425dad4a5d91ca9361a7954da53d15314fc2ade4ebd3d3994075ebbe00271"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/thumbnails/front.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 8140,
+        "sha256": "70eb088c8797dcb6c02448e267c051ed8d96b73d2c5ee2d12395a2187b25b4ff"
+      },
+      "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/grooming-classic-goatee/views/front"
+    },
+    {
+      "canonical_id": "grooming-classic-goatee",
+      "style_name": "Classic Goatee",
+      "view_role": "left",
+      "display_order": 2,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/originals/left.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2253417,
+        "sha256": "b89e6589df3f29da9a5a7ddb3bb54281b184473b08c32554362e5c22ac57c2cc"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/left.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 125940,
+        "sha256": "1e794bc9d842690d8c5e48c638c02868e33d15959466d8d9792c6db84f3fa42a"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/thumbnails/left.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 11886,
+        "sha256": "119e9a78d5bd9b861ba45a9698ac5c1ec671d57ccf3d55586c4219b4944a73e4"
+      },
+      "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/grooming-classic-goatee/views/left"
+    },
+    {
+      "canonical_id": "grooming-classic-goatee",
+      "style_name": "Classic Goatee",
+      "view_role": "right",
+      "display_order": 3,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/originals/right.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2219682,
+        "sha256": "4a12b6da881819a056a62362f155570ad29d143aceb3b19e6b3719603c39edf5"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/right.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 120932,
+        "sha256": "8736f21cfe73806e9338e7705e910c1b30773ccafb12957b0f3e4f1d4403b38a"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/thumbnails/right.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 11698,
+        "sha256": "1e5d209fbebe742a632dbc0c410d3ab6c14f77049d056a1c37948d9c50b3d965"
+      },
+      "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/grooming-classic-goatee/views/right"
+    },
+    {
+      "canonical_id": "grooming-classic-goatee",
+      "style_name": "Classic Goatee",
+      "view_role": "neckline",
+      "display_order": 4,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/originals/neckline.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2055530,
+        "sha256": "e1263286149334499ea80bf471d2309e683674f9346e5771e4b455261ade9ded"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/neckline.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 91360,
+        "sha256": "9badb17a19a4b072c98f1d4db5c2b8249c973dc8706840536b66ecc3a624014d"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/classic-goatee/thumbnails/neckline.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 10354,
+        "sha256": "4ad840ec481276655be5f3d08f18fae75650e5bc2a5c1cebcf2292d85733d6b5"
+      },
+      "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/grooming-classic-goatee/views/neckline"
+    },
+    {
+      "canonical_id": "grooming-balbo-beard",
+      "style_name": "Balbo",
+      "view_role": "front",
+      "display_order": 1,
+      "is_primary": true,
+      "original": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/originals/front.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2059057,
+        "sha256": "e94712e7dc9def0c6ab01102bb3a6522e3a0f80d4206a36550ac805ebd40df9e"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/front.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 89632,
+        "sha256": "46cd2cb2f9a8ab3bd16e3bb300874b24dcde68f066361a13a29ed07a39e113ff"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/thumbnails/front.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 9530,
+        "sha256": "b3d7d1850816da511481cc287c1f2a649f7be1c46b542d4d7e17ed3da637cd9b"
+      },
+      "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/grooming-balbo-beard/views/front"
+    },
+    {
+      "canonical_id": "grooming-balbo-beard",
+      "style_name": "Balbo",
+      "view_role": "left",
+      "display_order": 2,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/originals/left.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2293661,
+        "sha256": "9bf7e714f7301b6f1b60851785f8f5f37f9e18130825a7f97e6654d3b2d0879a"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/left.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 131896,
+        "sha256": "2b84d3365a7aa3fbce9f3035bf13f0a7ffcd6c8b4f0a476c9de2883e7290f20d"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/thumbnails/left.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 13158,
+        "sha256": "3656695b677d6f88f6e200b3a3d2d8a49594c8b6e89cb1ba8b4915c78aa0e402"
+      },
+      "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/grooming-balbo-beard/views/left"
+    },
+    {
+      "canonical_id": "grooming-balbo-beard",
+      "style_name": "Balbo",
+      "view_role": "right",
+      "display_order": 3,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/originals/right.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2245047,
+        "sha256": "330c842a60acbad8b0bd862881fe16aaba500f411d8250fa676af70cd3f4df28"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/right.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 131432,
+        "sha256": "caaeb5e736b431951d51a5334d9d07c5bd7dc5eae1da04134acd94bf77b62295"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/thumbnails/right.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 12914,
+        "sha256": "e8d87126efc33cdb51c09d3c326321eb5cb8cf3de93e07e68d9231f3fb98b098"
+      },
+      "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/grooming-balbo-beard/views/right"
+    },
+    {
+      "canonical_id": "grooming-balbo-beard",
+      "style_name": "Balbo",
+      "view_role": "neckline",
+      "display_order": 4,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/originals/neckline.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2164034,
+        "sha256": "dd9639a2dd483120e28fbb5c0129a8cfbded64a0e98fb9afae4319049bf5b258"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/neckline.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 109642,
+        "sha256": "d1a3e24a5957c22df69dd017a6e9834141be46a737e438ebefac943069390dcb"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/thumbnails/neckline.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 12130,
+        "sha256": "9d39c6d8753c79b3079b400d52b293eb47a35473b2e78ca82df708cbb31ed51e"
+      },
+      "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/grooming-balbo-beard/views/neckline"
+    }
+  ]
+}

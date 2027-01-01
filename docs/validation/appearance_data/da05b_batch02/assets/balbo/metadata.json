@@ -1,0 +1,143 @@
+{
+  "format": "fansivibe-adi03a-generated-reference/2",
+  "canonical_id": "grooming-balbo-beard",
+  "canonical_doc_id": "term-grooming-balbo-beard",
+  "canonical_doc_version": 1,
+  "style_name": "Balbo",
+  "status": "draft",
+  "customer_eligible": false,
+  "is_rankable": false,
+  "generated_at": "2027-01-01",
+  "provider": "Codex built-in image_gen",
+  "model": "not exposed by generation tool",
+  "origin": "AI-generated synthetic illustration",
+  "rights": {
+    "internal_use": "draft internal review only",
+    "publication": "pending",
+    "training": "pending",
+    "professional_accuracy_review": "pending",
+    "customer_disclosure": "identify as AI-generated synthetic reference"
+  },
+  "views": [
+    {
+      "view_role": "front",
+      "display_order": 1,
+      "is_primary": true,
+      "original": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/originals/front.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2059057,
+        "sha256": "e94712e7dc9def0c6ab01102bb3a6522e3a0f80d4206a36550ac805ebd40df9e"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/front.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 89632,
+        "sha256": "46cd2cb2f9a8ab3bd16e3bb300874b24dcde68f066361a13a29ed07a39e113ff"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/thumbnails/front.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 9530,
+        "sha256": "b3d7d1850816da511481cc287c1f2a649f7be1c46b542d4d7e17ed3da637cd9b"
+      },
+      "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/grooming-balbo-beard/views/front"
+    },
+    {
+      "view_role": "left",
+      "display_order": 2,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/originals/left.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2293661,
+        "sha256": "9bf7e714f7301b6f1b60851785f8f5f37f9e18130825a7f97e6654d3b2d0879a"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/left.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 131896,
+        "sha256": "2b84d3365a7aa3fbce9f3035bf13f0a7ffcd6c8b4f0a476c9de2883e7290f20d"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/thumbnails/left.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 13158,
+        "sha256": "3656695b677d6f88f6e200b3a3d2d8a49594c8b6e89cb1ba8b4915c78aa0e402"
+      },
+      "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/grooming-balbo-beard/views/left"
+    },
+    {
+      "view_role": "right",
+      "display_order": 3,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/originals/right.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2245047,
+        "sha256": "330c842a60acbad8b0bd862881fe16aaba500f411d8250fa676af70cd3f4df28"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/right.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 131432,
+        "sha256": "caaeb5e736b431951d51a5334d9d07c5bd7dc5eae1da04134acd94bf77b62295"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/thumbnails/right.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 12914,
+        "sha256": "e8d87126efc33cdb51c09d3c326321eb5cb8cf3de93e07e68d9231f3fb98b098"
+      },
+      "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/grooming-balbo-beard/views/right"
+    },
+    {
+      "view_role": "neckline",
+      "display_order": 4,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/originals/neckline.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2164034,
+        "sha256": "dd9639a2dd483120e28fbb5c0129a8cfbded64a0e98fb9afae4319049bf5b258"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/neckline.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 109642,
+        "sha256": "d1a3e24a5957c22df69dd017a6e9834141be46a737e438ebefac943069390dcb"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05b_batch02/assets/balbo/thumbnails/neckline.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 12130,
+        "sha256": "9d39c6d8753c79b3079b400d52b293eb47a35473b2e78ca82df708cbb31ed51e"
+      },
+      "generation_brief_ref": "DA05B_BATCH02_GENERATION_BRIEFS.json#/candidates/grooming-balbo-beard/views/neckline"
+    }
+  ]
+}

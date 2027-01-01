@@ -1,0 +1,142 @@
+{
+  "format": "fansivibe-adi03a-generated-reference/2",
+  "canonical_id": "hair-buzz",
+  "canonical_doc_id": "term-hair-buzz",
+  "style_name": "Uniform Buzz",
+  "version": "DA-05A batch 1 draft candidate; existing FFO document version 1",
+  "status": "draft",
+  "customer_eligible": false,
+  "generated_at": "2027-01-01",
+  "provider": "Codex built-in image_gen",
+  "model": "not exposed by generation tool",
+  "origin": "AI-generated synthetic illustration",
+  "rights": {
+    "internal_use": "draft internal review only",
+    "publication": "pending",
+    "training": "pending",
+    "professional_accuracy_review": "pending",
+    "disclosure_required": "identify as AI-generated synthetic reference"
+  },
+  "views": [
+    {
+      "view_role": "front",
+      "display_order": 1,
+      "is_primary": true,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/originals/front.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2099415,
+        "sha256": "aff3a61e088514bb5a4bd82b507c449494aad4d780b0819ede2d257be5b8f76c"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/front.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 87210,
+        "sha256": "4fc2a5be372f7112051812a4933c89b01f86de36c6c1693e27afb47066df5efb"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/thumbnails/front.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 8540,
+        "sha256": "c3cda7363450f958c5fe545e0ff3f470ddb8a108fcac130fbd86717636b53e1f"
+      },
+      "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/hair-buzz/views/front"
+    },
+    {
+      "view_role": "left",
+      "display_order": 2,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/originals/left.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2110097,
+        "sha256": "d4f6518f205fd6a62cee5d14eb45382f3b9dce84ee1aeab9da4211639c09f2e0"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/left.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 92578,
+        "sha256": "7f30ea6c29aa67cfaaceae275ff32a7b476f22c4da14ec8a631a358eb2b2ea0a"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/thumbnails/left.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 9890,
+        "sha256": "e83b2c40bd79e2bc11961982f03bdda372f768019859199efb2b888271ad7f7e"
+      },
+      "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/hair-buzz/views/left"
+    },
+    {
+      "view_role": "right",
+      "display_order": 3,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/originals/right.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2135613,
+        "sha256": "82be22a34ce27c5181a8b1382cffe08ebc8366a109dc08d77547c40f5b14fccf"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/right.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 98682,
+        "sha256": "203a5be75f51645d959920f16bed4413f03b2f8c802d5a195585ce47411c521f"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/thumbnails/right.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 9568,
+        "sha256": "a1ca40e65883194c9f387e6c5bad010e5544533a3fb61a788cd125817d7cc350"
+      },
+      "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/hair-buzz/views/right"
+    },
+    {
+      "view_role": "back",
+      "display_order": 4,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/originals/back.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2089348,
+        "sha256": "4279d5542405806e0686ddba14e7d59c12d530ca2753882ac1383516f32a0efa"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/back.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 102806,
+        "sha256": "0b271a487c155a398ae0569ba6305f782e4c0a55e1276f0de2409d2fd2d77b46"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/uniform-buzz/thumbnails/back.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 10492,
+        "sha256": "a34a9cab5077c5b9e6a1f0da706e9686d7f76b22deb2946c50a63f8859896001"
+      },
+      "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/hair-buzz/views/back"
+    }
+  ]
+}

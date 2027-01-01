@@ -1,0 +1,143 @@
+{
+  "format": "fansivibe-adi03a-generated-reference/2",
+  "canonical_id": "hair-middle-part-curtains",
+  "canonical_doc_id": "term-hair-middle-part-curtains",
+  "canonical_doc_version": 1,
+  "style_name": "Middle-part Curtains",
+  "status": "draft",
+  "customer_eligible": false,
+  "is_rankable": false,
+  "generated_at": "2027-01-01",
+  "provider": "Codex built-in image_gen",
+  "model": "not exposed by generation tool",
+  "origin": "AI-generated synthetic illustration",
+  "rights": {
+    "internal_use": "draft internal review only",
+    "publication": "pending",
+    "training": "pending",
+    "professional_accuracy_review": "pending",
+    "customer_disclosure": "identify as AI-generated synthetic reference"
+  },
+  "views": [
+    {
+      "view_role": "front",
+      "display_order": 1,
+      "is_primary": true,
+      "original": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-middle-part-curtains/originals/front.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2038458,
+        "sha256": "0242c441c9e6beebc7fae6a8d7ecf5b60f35ab673863a34d479a15cbcff97d74"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-middle-part-curtains/front.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 75976,
+        "sha256": "9628890389fc3328175fa5f52f836563ba2bbd274c745a253fe5fba9cb4692e7"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-middle-part-curtains/thumbnails/front.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 9388,
+        "sha256": "e107e9168d940a4ede728a836b29c4b105597515c6f581dc669e1e922ba5bf08"
+      },
+      "generation_brief_ref": "DA05C_BATCH03_GENERATION_BRIEFS.json#/candidates/hair-middle-part-curtains/views/front"
+    },
+    {
+      "view_role": "left",
+      "display_order": 2,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-middle-part-curtains/originals/left.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2156990,
+        "sha256": "6a7251e50e0ab8726033830d08e121208d5bd44bf57df93b1d92aecfabc08924"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-middle-part-curtains/left.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 97788,
+        "sha256": "9c7ed8ef4d16664e74037b5fac8b6624ae0dcb0daf61134477db2cb0fbce6fbb"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-middle-part-curtains/thumbnails/left.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 12178,
+        "sha256": "51ebdecf4af28b5bc8e6a7329206b8640ca96ad748c639ab1040d618f8726e15"
+      },
+      "generation_brief_ref": "DA05C_BATCH03_GENERATION_BRIEFS.json#/candidates/hair-middle-part-curtains/views/left"
+    },
+    {
+      "view_role": "right",
+      "display_order": 3,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-middle-part-curtains/originals/right.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2152528,
+        "sha256": "760540922a8bb056a8283e27fc0e8aeaae0a324bc670524cc5605928d232d0fa"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-middle-part-curtains/right.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 94658,
+        "sha256": "d7248a6e0e98586d6d5c0caccaf095b43fffb4021f69f7b7ddcc7bd379c8b6be"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-middle-part-curtains/thumbnails/right.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 11544,
+        "sha256": "6b69a409e9ed80d337a6978ccd68758b9561b69063a97fe2b205022f231c2607"
+      },
+      "generation_brief_ref": "DA05C_BATCH03_GENERATION_BRIEFS.json#/candidates/hair-middle-part-curtains/views/right"
+    },
+    {
+      "view_role": "back",
+      "display_order": 4,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-middle-part-curtains/originals/back.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2158035,
+        "sha256": "7e7a8fc9871a588ad82729cd2bc76d7968408528d13207542f27dbfbe134eb8c"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-middle-part-curtains/back.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 102282,
+        "sha256": "0715646472b5fc1409af9780306ea758145de092990f27ece4ce97ffa7b5d3a1"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05c_batch03/assets/hair-middle-part-curtains/thumbnails/back.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 11238,
+        "sha256": "8161ad518f16f1a0c0bd0d0a80d7d8b6734f904b21023d8b5115238318f352fc"
+      },
+      "generation_brief_ref": "DA05C_BATCH03_GENERATION_BRIEFS.json#/candidates/hair-middle-part-curtains/views/back"
+    }
+  ]
+}

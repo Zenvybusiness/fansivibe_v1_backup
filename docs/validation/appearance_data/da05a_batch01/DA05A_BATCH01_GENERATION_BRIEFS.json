@@ -1,0 +1,114 @@
+{
+  "format": "fansivibe-da05a-generation-briefs/1",
+  "provider": "Codex built-in image_gen",
+  "actual_prompt_capture": "The provider response did not expose a durable full prompt transcript. These are concise per-view generation briefs, not verbatim prompts.",
+  "model": "not exposed",
+  "shared_style": "Square, neutral cream studio, soft diffuse lighting, complete head/neck, centered technical reference, realistic hair, no text/logos/accessories/extra objects; keep subject/style consistent within candidate set.",
+  "candidates": {
+    "hair-crew-cut": {
+      "name": "Crew Cut",
+      "views": {
+        "front": {
+          "brief_id": "da05a_batch01.crew-cut.front",
+          "brief": "Straight-on front view. Compact crew cut, short sides/back, front retained and shorter toward crown; no prescribed guard or fade."
+        },
+        "left": {
+          "brief_id": "da05a_batch01.crew-cut.left",
+          "brief": "True left profile. Compact crew cut, short sides/back, front retained and shorter toward crown; no prescribed guard or fade."
+        },
+        "right": {
+          "brief_id": "da05a_batch01.crew-cut.right",
+          "brief": "True right profile. Compact crew cut, short sides/back, front retained and shorter toward crown; no prescribed guard or fade."
+        },
+        "back": {
+          "brief_id": "da05a_batch01.crew-cut.back",
+          "brief": "Straight-on back view showing crown and nape. Compact crew cut, short sides/back, front retained and shorter toward crown; no prescribed guard or fade."
+        }
+      }
+    },
+    "hair-buzz": {
+      "name": "Uniform Buzz",
+      "views": {
+        "front": {
+          "brief_id": "da05a_batch01.uniform-buzz.front",
+          "brief": "Straight-on front view. Uniform Buzz, compact near-uniform length all around; no guard number or fade specified."
+        },
+        "left": {
+          "brief_id": "da05a_batch01.uniform-buzz.left",
+          "brief": "True left profile. Uniform Buzz, compact near-uniform length all around; no guard number or fade specified."
+        },
+        "right": {
+          "brief_id": "da05a_batch01.uniform-buzz.right",
+          "brief": "True right profile. Uniform Buzz, compact near-uniform length all around; no guard number or fade specified."
+        },
+        "back": {
+          "brief_id": "da05a_batch01.uniform-buzz.back",
+          "brief": "Straight-on back view showing crown and nape. Uniform Buzz, compact near-uniform length all around; no guard number or fade specified."
+        }
+      }
+    },
+    "hair-caesar": {
+      "name": "Caesar",
+      "views": {
+        "front": {
+          "brief_id": "da05a_batch01.caesar.front",
+          "brief": "Straight-on front view. Caesar, compact top directed forward into a defined short straight fringe, short sides/back."
+        },
+        "left": {
+          "brief_id": "da05a_batch01.caesar.left",
+          "brief": "True left profile. Caesar, compact top directed forward into a defined short straight fringe, short sides/back."
+        },
+        "right": {
+          "brief_id": "da05a_batch01.caesar.right",
+          "brief": "True right profile. Caesar, compact top directed forward into a defined short straight fringe, short sides/back."
+        },
+        "back": {
+          "brief_id": "da05a_batch01.caesar.back",
+          "brief": "Straight-on back view showing crown and nape. Caesar, compact top directed forward into a defined short straight fringe, short sides/back."
+        }
+      }
+    },
+    "grooming-light-stubble": {
+      "name": "Light Stubble",
+      "views": {
+        "front": {
+          "brief_id": "da05a_batch01.light-stubble.front",
+          "brief": "Straight-on front view. Light stubble, natural edge and visibly short regional facial hair; no sharp lineup or growth implication."
+        },
+        "left": {
+          "brief_id": "da05a_batch01.light-stubble.left",
+          "brief": "True left profile. Light stubble, natural edge and visibly short regional facial hair; no sharp lineup or growth implication."
+        },
+        "right": {
+          "brief_id": "da05a_batch01.light-stubble.right",
+          "brief": "True right profile. Light stubble, natural edge and visibly short regional facial hair; no sharp lineup or growth implication."
+        },
+        "neckline": {
+          "brief_id": "da05a_batch01.light-stubble.neckline",
+          "brief": "Under-chin and neckline view, showing underside of chin and lower neck boundary. Light stubble, natural edge and visibly short regional facial hair; no sharp lineup or growth implication."
+        }
+      }
+    },
+    "grooming-full-beard": {
+      "name": "Full Beard",
+      "views": {
+        "front": {
+          "brief_id": "da05a_batch01.full-beard.front",
+          "brief": "Straight-on front view. Full beard, visible full cheek/jaw/chin coverage, connected moustache and sideburns, natural lower outline."
+        },
+        "left": {
+          "brief_id": "da05a_batch01.full-beard.left",
+          "brief": "True left profile. Full beard, visible full cheek/jaw/chin coverage, connected moustache and sideburns, natural lower outline."
+        },
+        "right": {
+          "brief_id": "da05a_batch01.full-beard.right",
+          "brief": "True right profile. Full beard, visible full cheek/jaw/chin coverage, connected moustache and sideburns, natural lower outline."
+        },
+        "neckline": {
+          "brief_id": "da05a_batch01.full-beard.neckline",
+          "brief": "Under-chin and neckline view, showing underside of chin and lower neck boundary. Full beard, visible full cheek/jaw/chin coverage, connected moustache and sideburns, natural lower outline."
+        }
+      }
+    }
+  }
+}

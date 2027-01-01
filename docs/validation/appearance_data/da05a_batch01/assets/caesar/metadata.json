@@ -1,0 +1,142 @@
+{
+  "format": "fansivibe-adi03a-generated-reference/2",
+  "canonical_id": "hair-caesar",
+  "canonical_doc_id": "term-hair-caesar",
+  "style_name": "Caesar",
+  "version": "DA-05A batch 1 draft candidate; existing FFO document version 1",
+  "status": "draft",
+  "customer_eligible": false,
+  "generated_at": "2027-01-01",
+  "provider": "Codex built-in image_gen",
+  "model": "not exposed by generation tool",
+  "origin": "AI-generated synthetic illustration",
+  "rights": {
+    "internal_use": "draft internal review only",
+    "publication": "pending",
+    "training": "pending",
+    "professional_accuracy_review": "pending",
+    "disclosure_required": "identify as AI-generated synthetic reference"
+  },
+  "views": [
+    {
+      "view_role": "front",
+      "display_order": 1,
+      "is_primary": true,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/originals/front.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2096334,
+        "sha256": "88078a61705f31a97ec90d05578106a85226c81dd5b4426a730b5877a067d638"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/front.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 87920,
+        "sha256": "bcd8a0e10c6ab2d42764f87ef34a8ba3f7addc04a3e959572fcbdfac3908f62f"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/thumbnails/front.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 8556,
+        "sha256": "957d8a674c912b9a2a81b6fb3fd1a7a79e04b3f870650352b323cb623cc27e6b"
+      },
+      "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/hair-caesar/views/front"
+    },
+    {
+      "view_role": "left",
+      "display_order": 2,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/originals/left.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2153784,
+        "sha256": "306bec242aceb6d66fdee051f7b75a56e12e0b6ea7aa4efc29b4354e666c0018"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/left.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 102652,
+        "sha256": "af4749fa6ccab5de935c90294c808e59ec8e55b0204c44c4a55b26c961e2273b"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/thumbnails/left.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 10596,
+        "sha256": "be05447f8525badf837ceabc92da983245fb4bed62868cd28986f070f36a0600"
+      },
+      "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/hair-caesar/views/left"
+    },
+    {
+      "view_role": "right",
+      "display_order": 3,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/originals/right.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2134823,
+        "sha256": "c3980189863f26f9eb7f026ecc2386f0e512a2205f46421570d896139d5b333c"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/right.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 101212,
+        "sha256": "5d80766afbccbe226b155a3c0cac8ddccf13296ab5cc27678c7b83a4f52503ff"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/thumbnails/right.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 10040,
+        "sha256": "8eda522bece98b9d9f7cb9456953abcca63aa075862e6a0dcc87899f0e3e6fb9"
+      },
+      "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/hair-caesar/views/right"
+    },
+    {
+      "view_role": "back",
+      "display_order": 4,
+      "is_primary": false,
+      "original": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/originals/back.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2160230,
+        "sha256": "200cc8baa04bb6cf62f9eacf543aa076c8d5fa7b7d089a0ab1facd2b9473ef99"
+      },
+      "file": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/back.webp",
+        "format": "WEBP",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 116556,
+        "sha256": "f0be9b788a5654d0546e26c9b79d70313b335139ada8d9e6fbceaf96969885e8"
+      },
+      "thumbnail": {
+        "key": "docs/validation/appearance_data/da05a_batch01/assets/caesar/thumbnails/back.webp",
+        "format": "WEBP",
+        "width": 384,
+        "height": 384,
+        "bytes": 11504,
+        "sha256": "844bfc0e64420a73447b7370975ad7f2603c9ae7d58c36db4a70b1f7d192005c"
+      },
+      "generation_brief_ref": "DA05A_BATCH01_GENERATION_BRIEFS.json#/candidates/hair-caesar/views/back"
+    }
+  ]
+}
