@@ -835,8 +835,81 @@ def redirect_to_offer(
             message="This commercial offer is no longer active.",
         )
 
-    # 3. Lookup destination URL
-    destination = offer.affiliate_url or offer.product_url
+    # 3. Independently verify offer freshness (D4 TTL; fail closed on stale/unverified)
+    from app.application.catalogue_service import _amazon_ver_valid
+    from app.domain.catalogue_contract import classify_offer_freshness
+    from app.domain.services.affiliate_verification import (
+        is_amazon_retailer,
+        verify_amazon_affiliate_link,
+    )
+    from app.domain.services.source_acquisition import validate_safe_url
+
+    settings = get_settings()
+    freshness = classify_offer_freshness(
+        price=offer.price,
+        last_checked_at=offer.last_checked_at,
+        recent_hours=settings.catalogue_offer_freshness_recent_hours,
+        max_days=settings.catalogue_offer_freshness_days,
+    )
+    if freshness["freshness_status"] in ("stale", "unverified"):
+        raise ApiError(
+            status_code=410,
+            code="OFFER_STALE" if freshness["freshness_status"] == "stale" else "OFFER_UNVERIFIED",
+            message=str(freshness.get("freshness_warning") or "Offer price is stale or unverified."),
+        )
+
+    # 4. Lookup destination URL
+    is_amazon = is_amazon_retailer(offer.retailer_slug, offer.product_url)
+    destination = offer.affiliate_url if is_amazon else (offer.affiliate_url or offer.product_url)
+    if is_amazon:
+        amz_rec = None
+        repo_session = getattr(candidate_repo, "_session", None)
+        if repo_session is not None and offer.product_id is not None:
+            try:
+                from sqlalchemy import select
+                from app.infrastructure.db.models import CatalogueEntry
+
+                entry = repo_session.execute(
+                    select(CatalogueEntry).where(CatalogueEntry.target_product_id == offer.product_id)
+                ).scalars().first()
+                ver_map = (
+                    (entry.extension_payload or {}).get("amazon_affiliate_verifications")
+                    if entry is not None and isinstance(entry.extension_payload, dict)
+                    else None
+                ) or {}
+                amz_rec = ver_map.get(str(offer.id))
+            except Exception:
+                # Fail closed: missing/unreadable attestation never passes Amazon verification.
+                amz_rec = None
+        server_tag = (settings.amazon_associate_tag or "").strip() or None
+        mobile_app_approved = bool(
+            settings.amazon_mobile_app_approved
+            and (settings.amazon_mobile_app_approval_evidence_ref or "").strip()
+        )
+        from types import SimpleNamespace
+
+        offer_for_ver = SimpleNamespace(
+            product_url=offer.product_url,
+            affiliate_url=offer.affiliate_url,
+            variant_id=offer.variant.id if offer.variant else None,
+        )
+        amz_check = verify_amazon_affiliate_link(
+            original_product_url=offer.product_url or "",
+            affiliate_url=offer.affiliate_url,
+            expected_tag=server_tag,
+            require_server_tag=True,
+            expected_variant_asin=(amz_rec or {}).get("expected_variant_asin"),
+            expanded_destination_url=(amz_rec or {}).get("expanded_destination_url"),
+            founder_confirmed=bool(_amazon_ver_valid(offer_for_ver, amz_rec)),
+            independent_destination_verified=bool((amz_rec or {}).get("independent_destination_verified")),
+            mobile_app_approved=mobile_app_approved,
+        )
+        if not amz_check["customer_eligible"]:
+            raise ApiError(
+                status_code=403,
+                code=str(amz_check["status"]),
+                message=str(amz_check["reason"]),
+            )
     if not destination or not destination.strip():
         raise ApiError(
             status_code=404,
@@ -846,13 +919,20 @@ def redirect_to_offer(
 
     destination_url = destination.strip()
 
-    # 4. Validate authorized retailer destination domain (prevent open redirect / SSRF)
+    # 5. Validate URL safety and authorized retailer destination domain (prevent open redirect / SSRF)
     parsed = urlparse(destination_url)
     if parsed.scheme not in {"http", "https"}:
         raise ApiError(
             status_code=400,
             code="INVALID_URL_SCHEME",
             message="Destination URL must use HTTP or HTTPS.",
+        )
+    ok_safe, safe_err = validate_safe_url(destination_url)
+    if not ok_safe:
+        raise ApiError(
+            status_code=400,
+            code="INVALID_URL",
+            message=safe_err or "Destination URL failed safety validation.",
         )
 
     dest_host = (parsed.hostname or "").lower()

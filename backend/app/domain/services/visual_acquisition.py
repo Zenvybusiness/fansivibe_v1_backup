@@ -24,6 +24,8 @@ from app.domain.services.product_acquisition import validate_url_with_dns
 MAX_IMAGE_BYTES = 10 * 1024 * 1024  # 10 MB
 MAX_IMAGE_PIXELS = 25_000_000  # decompression-bomb ceiling
 THUMB_MAX_SIZE = (480, 480)
+MIN_SHORT_SIDE_PX = 640
+PREFERRED_HIGH_RES_PX = 1024
 ALLOWED_FORMATS = {"JPEG": ("image/jpeg", "jpg"), "PNG": ("image/png", "png"), "WEBP": ("image/webp", "webp")}
 _PREFERRED_PRIMARY_ROLES = ("primary", "front", "detail", "side", "back", "texture")
 _EXCLUDED_PRIMARY_ROLES = frozenset({"size_chart", "lifestyle", "packaging", "swatch"})
@@ -129,6 +131,15 @@ def validate_and_process_image(
     finally:
         Image.MAX_IMAGE_PIXELS = prev_max
 
+    short_side = min(w, h)
+    long_side = max(w, h)
+    if short_side < MIN_SHORT_SIDE_PX:
+        resolution_tier = "low_resolution"
+    elif long_side >= PREFERRED_HIGH_RES_PX:
+        resolution_tier = "high_res"
+    else:
+        resolution_tier = "acceptable"
+
     return {
         "ok": True,
         "sha256": sha256,
@@ -137,6 +148,11 @@ def validate_and_process_image(
         "ext": ext,
         "width": w,
         "height": h,
+        "short_side": short_side,
+        "long_side": long_side,
+        "resolution_tier": resolution_tier,
+        "hold_for_review": short_side < MIN_SHORT_SIDE_PX,
+        "upscaled": False,
         "byte_size": len(data),
         "thumbnail_bytes": thumb_bytes,
         "thumbnail_sha256": hashlib.sha256(thumb_bytes).hexdigest(),

@@ -52,6 +52,12 @@ def test_02_image_validation_and_thumbnail_generation():
     assert proc["ok"] is True
     assert proc["mime_type"] == "image/png"
     assert proc["width"] == 600 and proc["height"] == 800
+    assert proc["resolution_tier"] == "low_resolution" and proc["hold_for_review"] is True
+    assert proc["upscaled"] is False
+    acc = validate_and_process_image(_make_png((20, 40, 80), (640, 800)))
+    assert acc["resolution_tier"] == "acceptable" and acc["hold_for_review"] is False
+    hi = validate_and_process_image(_make_png((20, 40, 80), (1024, 1280)))
+    assert hi["resolution_tier"] == "high_res" and hi["hold_for_review"] is False
     assert len(proc["sha256"]) == 64 and len(proc["ahash"]) == 16
     assert proc["thumbnail_bytes"].startswith(b"RIFF")  # WebP header
 

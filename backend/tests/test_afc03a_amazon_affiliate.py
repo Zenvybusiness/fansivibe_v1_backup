@@ -320,3 +320,133 @@ def test_09_assisted_batch_sequential_isolation_and_dedup(monkeypatch):
         assert batch["results"][0]["result"]["customer_buy_url"] is None
     finally:
         get_settings.cache_clear()
+
+
+def test_redirect_to_offer_independent_freshness_safety_and_amazon_gates(monkeypatch):
+    """Commercial Final: direct /v1/discovery/offers/{id}/redirect fails closed without catalogue serialization."""
+    from datetime import datetime, timedelta, timezone
+    from types import SimpleNamespace
+    from uuid import uuid4
+    from fastapi.testclient import TestClient
+    from app.api.deps import get_candidate_repository, get_discovery_event_repository, get_optional_user_id
+    from app.config.settings import get_settings
+    from app.domain.ports.repositories import ProductOfferRecord
+    from app.infrastructure.db.models import CatalogueEntry
+    from app.main import app
+
+    now = datetime.now(timezone.utc)
+    prod_id = uuid4()
+    ret_myntra = uuid4()
+    ret_amz = uuid4()
+    recorded_clicks: list[dict] = []
+
+    def _offer(slug, domain, name, url, *, aff=None, price=1999.0, checked=now, active=True):
+        return ProductOfferRecord(
+            id=uuid4(),
+            product_id=prod_id,
+            retailer_id=ret_amz if slug == "amazon_in" else ret_myntra,
+            retailer_name=name,
+            retailer_slug=slug,
+            retailer_domain=domain,
+            price=price,
+            product_url=url,
+            affiliate_url=aff,
+            last_checked_at=checked,
+            is_active=active,
+        )
+
+    amz_valid_offer = _offer(
+        "amazon_in", "amazon.in", "Amazon India",
+        "https://www.amazon.in/dp/B0VALID123",
+        aff=f"https://www.amazon.in/dp/B0VALID123?tag={_TAG}",
+    )
+    offers_map = {
+        "fresh_myn": _offer("myntra", "myntra.com", "Myntra", "https://www.myntra.com/p/1"),
+        "inactive": _offer("myntra", "myntra.com", "Myntra", "https://www.myntra.com/p/2", active=False),
+        "stale": _offer("myntra", "myntra.com", "Myntra", "https://www.myntra.com/p/3", checked=now - timedelta(days=15)),
+        "unverified": _offer("myntra", "myntra.com", "Myntra", "https://www.myntra.com/p/4", checked=None),
+        "unsafe_http": _offer("myntra", "myntra.com", "Myntra", "http://www.myntra.com/p/5"),
+        "unsafe_host": _offer("myntra", "evil.example", "Evil", "https://evil.example/p/6", checked=now),
+        "bad_domain": _offer("myntra", "myntra.com", "Myntra", "https://phish.example.com/p/7"),
+        "amz_no_tag": _offer("amazon_in", "amazon.in", "Amazon India", "https://www.amazon.in/dp/B0NOTAG123"),
+        "amz_valid": amz_valid_offer,
+    }
+    by_id = {o.id: o for o in offers_map.values()}
+
+    class _FakeSession:
+        def execute(self, _stmt):
+            entry = CatalogueEntry(
+                id=uuid4(),
+                collection_code="FV-TEST-AMZ",
+                target_product_id=prod_id,
+                extension_payload={
+                    "amazon_affiliate_verifications": {
+                        str(amz_valid_offer.id): {
+                            "product_url": amz_valid_offer.product_url,
+                            "affiliate_url": amz_valid_offer.affiliate_url,
+                            "variant_id": None,
+                            "founder_confirmed": True,
+                        }
+                    }
+                },
+            )
+            return SimpleNamespace(scalars=lambda: SimpleNamespace(first=lambda: entry))
+
+    class _FakeCandRepo:
+        _session = _FakeSession()
+        def get_offer_by_id(self, oid):
+            return by_id.get(oid)
+
+    class _FakeEventRepo:
+        def persist_events_batch(self, *, events, user_id=None, guest_session_id=None):
+            recorded_clicks.extend(events)
+
+    app.dependency_overrides[get_candidate_repository] = lambda: _FakeCandRepo()
+    app.dependency_overrides[get_discovery_event_repository] = lambda: _FakeEventRepo()
+    app.dependency_overrides[get_optional_user_id] = lambda: None
+    client = TestClient(app)
+    try:
+        monkeypatch.delenv("AMAZON_ASSOCIATE_TAG", raising=False)
+        monkeypatch.setenv("AMAZON_MOBILE_APP_APPROVED", "false")
+        monkeypatch.delenv("AMAZON_MOBILE_APP_APPROVAL_EVIDENCE_REF", raising=False)
+        get_settings.cache_clear()
+
+        r_ok = client.get(f"/v1/discovery/offers/{offers_map['fresh_myn'].id}/redirect", follow_redirects=False)
+        assert r_ok.status_code == 307 and r_ok.headers["location"] == "https://www.myntra.com/p/1"
+        assert len(recorded_clicks) == 1
+
+        r_inact = client.get(f"/v1/discovery/offers/{offers_map['inactive'].id}/redirect", follow_redirects=False)
+        assert r_inact.status_code == 410 and r_inact.json()["error"]["code"] == "OFFER_INACTIVE"
+
+        r_stale = client.get(f"/v1/discovery/offers/{offers_map['stale'].id}/redirect", follow_redirects=False)
+        assert r_stale.status_code == 410 and r_stale.json()["error"]["code"] == "OFFER_STALE"
+
+        r_unver = client.get(f"/v1/discovery/offers/{offers_map['unverified'].id}/redirect", follow_redirects=False)
+        assert r_unver.status_code == 410 and r_unver.json()["error"]["code"] == "OFFER_UNVERIFIED"
+
+        r_http = client.get(f"/v1/discovery/offers/{offers_map['unsafe_http'].id}/redirect", follow_redirects=False)
+        assert r_http.status_code == 400 and r_http.json()["error"]["code"] == "INVALID_URL"
+
+        r_dom = client.get(f"/v1/discovery/offers/{offers_map['bad_domain'].id}/redirect", follow_redirects=False)
+        assert r_dom.status_code == 403 and r_dom.json()["error"]["code"] == "UNAUTHORIZED_DESTINATION"
+
+        r_amz_notag = client.get(f"/v1/discovery/offers/{offers_map['amz_no_tag'].id}/redirect", follow_redirects=False)
+        assert r_amz_notag.status_code == 403 and r_amz_notag.json()["error"]["code"] == "MISSING_TRACKING_ID_CONFIG"
+
+        # Configure server tag, keep mobile app approval false -> CHANNEL_NOT_APPROVED
+        monkeypatch.setenv("AMAZON_ASSOCIATE_TAG", _TAG)
+        get_settings.cache_clear()
+        r_amz_ch = client.get(f"/v1/discovery/offers/{amz_valid_offer.id}/redirect", follow_redirects=False)
+        assert r_amz_ch.status_code == 403 and r_amz_ch.json()["error"]["code"] == "CHANNEL_NOT_APPROVED"
+        assert len(recorded_clicks) == 1  # zero clicks recorded for blocked redirects
+
+        # Enable mobile app approval with evidence ref -> 307 to verified affiliate_url + click tracked
+        monkeypatch.setenv("AMAZON_MOBILE_APP_APPROVED", "true")
+        monkeypatch.setenv("AMAZON_MOBILE_APP_APPROVAL_EVIDENCE_REF", "founder-approval-ref-001")
+        get_settings.cache_clear()
+        r_amz_ok = client.get(f"/v1/discovery/offers/{amz_valid_offer.id}/redirect", follow_redirects=False)
+        assert r_amz_ok.status_code == 307 and r_amz_ok.headers["location"] == amz_valid_offer.affiliate_url
+        assert len(recorded_clicks) == 2
+    finally:
+        app.dependency_overrides.clear()
+        get_settings.cache_clear()
