@@ -98,16 +98,14 @@ def create_campaign(
         raise ValueError("Only mode_1 and mode_2 are permitted (mode_3 auto-publish is disabled).")
     if target_quantity <= 0:
         raise ValueError("target_quantity must be positive.")
-    # Unauthorized automated Amazon/Admitad campaigns land in awaiting_source_authorization.
-    # wikimedia_commons is an explicitly authorized open CC/PD noncommercial reference source.
-    initial_status = (
-        "queued"
-        if (
-            source_id in ("amazon_in_assisted", "wikimedia_commons")
-            or bool((source_authorization_ref or "").strip())
-        )
-        else "awaiting_source_authorization"
-    )
+    # Scope correction (2026-12-31): Wikimedia collection is paused and isolated;
+    # active AFC campaigns target Amazon India men's fashion (Clothing, Sneakers, Accessories).
+    if source_id == "wikimedia_commons":
+        initial_status = "paused"
+    elif source_id == "amazon_in_assisted" or bool((source_authorization_ref or "").strip()):
+        initial_status = "queued"
+    else:
+        initial_status = "awaiting_source_authorization"
     now = _utc_now()
     c = AcquisitionCampaign(
         id=uuid4(),

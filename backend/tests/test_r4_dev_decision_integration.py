@@ -23,7 +23,8 @@ def comparison():
 def test_overlay_resolves_expanded_knowledge_without_customer_eligibility(comparison):
     auth = comparison["authoritative"]
     dev = comparison["development_overlay"]
-    assert (comparison["base_documents"], comparison["overlay_documents"], comparison["merged_documents"]) == (489, 617, 1011)
+    # Updated overlay count 617 -> 618 after DQ-01 batch import (see ADI_CHECKPOINT.md).
+    assert (comparison["base_documents"], comparison["overlay_documents"], comparison["merged_documents"]) == (489, 618, 1011)
     assert len(corpus.customer_canonical_index(corpus.build_index(corpus.load_documents()))["by_canonical"]) == 54
     assert comparison["customer_terms"] < 54
 
@@ -63,7 +64,8 @@ def test_production_guard_blocks_development_comparison(monkeypatch):
 
 def test_fashion_consumption_pilot_uses_shared_evaluators_and_stays_isolated():
     result = dk.run_fashion_consumption_pilot(dk.DEFAULT_ROOT)
-    assert (result["base_documents"], result["overlay_documents"], result["merged_documents"]) == (489, 617, 1011)
+    # Updated overlay count 617 -> 618 after DQ-01 batch import (see ADI_CHECKPOINT.md).
+    assert (result["base_documents"], result["overlay_documents"], result["merged_documents"]) == (489, 618, 1011)
     assert result["customer_boundary_unchanged"] is True
     assert result["face_queries"] == result["trend_queries"] == 0
     assert result["held_ids_present"] == []

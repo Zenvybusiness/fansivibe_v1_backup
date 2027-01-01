@@ -701,6 +701,12 @@ def prepare_assisted_amazon_draft_endpoint(
             original_product_url=str(payload.get("original_product_url") or ""),
             asin=str(payload.get("asin") or ""),
             product_info=payload.get("product_info") if isinstance(payload.get("product_info"), dict) else None,
+            raw_product_text=payload.get("raw_product_text"),
+            observed_at=payload.get("observed_at"),
+            source_permission_note=payload.get("source_permission_note"),
+            intended_use=str(payload.get("intended_use") or "internal_review"),
+            persist_draft=bool(payload.get("persist_draft")),
+            storage_authorized=bool(payload.get("storage_authorized")),
             screenshot_bytes=screenshot_bytes,
             authorized_images=payload.get("authorized_images") if isinstance(payload.get("authorized_images"), list) else None,
             affiliate_short_link=payload.get("affiliate_short_link"),
@@ -773,7 +779,7 @@ def create_campaign_endpoint(
             actor_id=actor_id,
         )
         job_counts: dict[str, int] = {}
-        if src_id == "wikimedia_commons" and payload.get("auto_enqueue", True):
+        if src_id == "wikimedia_commons" and payload.get("auto_enqueue") is True:
             job, _ = enqueue_job(
                 db,
                 campaign_id=c.id,

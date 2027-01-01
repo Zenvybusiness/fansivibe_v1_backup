@@ -151,7 +151,7 @@ void main() {
               jsonEncode({
                 ..._profileJson(),
                 'styleProfile': {
-                  ..._profileJson()['styleProfile'],
+                  ...(_profileJson()['styleProfile'] as Map<String, dynamic>),
                   'skinTone': 'w02',
                 },
               }),

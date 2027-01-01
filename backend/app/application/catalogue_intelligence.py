@@ -96,6 +96,7 @@ def resolve_entry_knowledge(db: Session, entry_id: UUID) -> dict[str, Any]:
 
 _CLOTHING_COLOR_COMPAT: dict[str, list[str]] = {
     "coral dust": ["cream", "beige", "off-white", "navy", "charcoal", "olive"],
+    "beige": ["navy", "olive", "charcoal", "white", "black", "brown", "indigo"],
     "white": ["navy", "charcoal", "black", "olive", "beige", "indigo"],
     "navy": ["white", "grey", "beige", "khaki", "camel"],
     "black": ["white", "grey", "charcoal", "olive", "indigo"],
@@ -113,6 +114,21 @@ _CLOTHING_COMPAT_BY_SUBCAT: dict[str, dict[str, Any]] = {
         "compatible_footwear": ["loafers", "white sneakers", "derby shoes"],
         "compatible_accessories": ["leather belt", "minimal watch"],
         "outfit_compositions": ["Oxford shirt + beige chinos + loafers", "Oxford shirt + navy trousers + white sneakers"],
+    },
+    "t_shirts_and_polos": {
+        "style_classification": ["casual", "smart-casual"],
+        "occasion_suitability": ["casual", "weekend outing", "smart-casual outing"],
+        "formality_level": "casual_to_smart_casual",
+        "seasonal_suitability": ["all_season", "summer", "spring"],
+        "layering_compatibility": ["under unstructured blazer", "under lightweight overshirt", "standalone"],
+        "compatible_garments": ["navy chinos", "olive chinos", "charcoal trousers", "dark indigo jeans"],
+        "compatible_footwear": ["white low-top sneakers", "navy canvas sneakers", "suede loafers"],
+        "compatible_accessories": ["minimal watch", "leather or woven belt", "wayfarer sunglasses"],
+        "outfit_compositions": [
+            "Polo + navy chinos + white low-top sneakers",
+            "Polo + olive chinos + brown leather belt + minimal watch",
+            "Polo + dark indigo jeans + suede loafers (smart casual)",
+        ],
     },
     "footwear": {
         "style_classification": ["everyday", "smart-casual"],
@@ -134,6 +150,7 @@ def enrich_product_fashion_intelligence(
     primary_subcategory: str,
     verified_facts: Optional[dict[str, Any]] = None,
     unverified_observations: Optional[dict[str, Any]] = None,
+    source_conflicts: Optional[list[dict[str, Any]]] = None,
 ) -> dict[str, Any]:
     """AFC-07 — Deterministic, evidence-governed general fashion intelligence enrichment.
 
@@ -177,19 +194,27 @@ def enrich_product_fashion_intelligence(
                 })
 
     # Category-specific derived general guidance (never personalized, never presented as manufacturer fact).
-    rule = _CLOTHING_COMPAT_BY_SUBCAT.get("shirts" if (is_clothing and "shirt" in subcat_l) else ("footwear" if is_footwear else ""), {})
+    if is_clothing and any(t in subcat_l for t in ("polo", "t-shirt", "tshirt")):
+        compat_key = "t_shirts_and_polos"
+    elif is_clothing and "shirt" in subcat_l:
+        compat_key = "shirts"
+    elif is_footwear:
+        compat_key = "footwear"
+    else:
+        compat_key = ""
+    rule = _CLOTHING_COMPAT_BY_SUBCAT.get(compat_key, {})
     raw_color = str(vf.get("color") or uo.get("color") or "").strip().lower()
     compatible_colors = _CLOTHING_COLOR_COMPAT.get(raw_color) if (is_clothing or is_footwear) else None
 
     # Track unknown / unsupported attributes explicitly (never fabricate).
     unknowns: list[str] = []
-    expected_keys = ("cotton_percentage", "fabric_gsm", "body_measurements", "pattern", "fit", "size") if is_clothing else ("size", "material")
+    expected_keys = ("material", "cotton_percentage", "fabric_gsm", "body_measurements", "pattern", "fit", "size") if is_clothing else ("size", "material")
     for k in expected_keys:
         if k not in vf and k not in uo:
             unknowns.append(k)
 
-    # Detect conflicts between verified facts and unverified observations.
-    conflicts: list[dict[str, Any]] = []
+    # Detect conflicts between verified facts and unverified observations plus source-level conflicts.
+    conflicts: list[dict[str, Any]] = list(source_conflicts or [])
     for k in set(vf).intersection(uo):
         if str(vf[k]).strip().lower() != str(uo[k]).strip().lower():
             conflicts.append({"field": k, "verified_fact": vf[k], "unverified_observation": uo[k]})

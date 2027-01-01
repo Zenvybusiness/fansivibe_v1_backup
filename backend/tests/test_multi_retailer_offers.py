@@ -175,9 +175,10 @@ def test_two_retailers_offer_same_canonical_product_at_different_prices(db):
         assert amazon_offer.product_url == "https://amazon.in/dp/B08XYZ"
         assert amazon_offer.availability is True
 
-        # Initial price history was recorded for both
+        # AFC-03C.1 compliance: non-Amazon (Myntra) records price history; Amazon does not.
         history = session.execute(select(OfferPriceHistory)).scalars().all()
-        assert len(history) == 2
+        assert len(history) == 1
+        assert history[0].offer_id == myntra_offer.id
 
 
 def test_repeated_ingestion_is_idempotent_no_duplicates(db):
@@ -294,7 +295,7 @@ def test_one_retailer_update_never_overwrites_another_retailers_offer(db):
         canonical = session.execute(select(Product)).scalar_one()
         assert canonical.title == "Tailored Chino Trousers"
 
-        # Amazon offer has 2 price history entries (2999 -> 2750); Myntra has 1 (3200)
+        # AFC-03C.1 compliance: Amazon records 0 price-history entries; non-Amazon (Myntra) records 1.
         amz_offer_id = by_slug_after["amazon_in"].id
         amz_history = (
             session.execute(
@@ -305,8 +306,18 @@ def test_one_retailer_update_never_overwrites_another_retailers_offer(db):
             .scalars()
             .all()
         )
-        assert len(amz_history) == 2
-        assert [float(h.price) for h in amz_history] == [2999.0, 2750.0]
+        assert len(amz_history) == 0
+        myn_offer_id = by_slug_after["myntra"].id
+        myn_history = (
+            session.execute(
+                select(OfferPriceHistory)
+                .where(OfferPriceHistory.offer_id == myn_offer_id)
+            )
+            .scalars()
+            .all()
+        )
+        assert len(myn_history) == 1
+        assert float(myn_history[0].price) == 3200.0
 
 
 def test_uncertain_product_matches_remain_separate(db):
@@ -512,12 +523,14 @@ def test_database_constraints_enforced_on_offers_and_retailers(db):
 def test_alembic_0031_downgrade_and_reupgrade_round_trip(db):
     """Test migration 0031 upgrade, downgrade to 0030, and re-upgrade on isolated test DB."""
     from alembic import command
+    from pathlib import Path
     from alembic.config import Config
     from sqlalchemy import inspect
     from app.infrastructure.db.session import DATABASE_URL
 
-    config = Config("alembic.ini")
-    config.set_main_option("script_location", "alembic")
+    backend_dir = Path(__file__).resolve().parents[1]
+    config = Config(str(backend_dir / "alembic.ini"))
+    config.set_main_option("script_location", str(backend_dir / "alembic"))
     config.set_main_option("sqlalchemy.url", DATABASE_URL)
     config.attributes["configure_logger"] = False
 
@@ -581,4 +594,5 @@ def test_qc03_offer_requires_observed_amount_and_currency(db):
         assert product.price is None
         assert product.currency == "INR"
         assert not offer.is_active
-        assert session.execute(select(OfferPriceHistory)).scalar_one().price == 0
+        # AFC-03C.1 compliance: Amazon offers do not persist OfferPriceHistory rows.
+        assert session.execute(select(OfferPriceHistory)).scalars().all() == []

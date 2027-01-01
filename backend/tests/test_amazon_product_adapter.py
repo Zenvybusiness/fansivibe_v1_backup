@@ -340,12 +340,11 @@ def test_end_to_end_collection_and_retailer_offer_persistence(db):
         assert offer.in_stock is True
         assert "fansivibe-21" in offer.product_url
 
-        # Verify OfferPriceHistory
+        # AFC-03C.1 compliance: Amazon offers do not persist OfferPriceHistory rows.
         history = session.execute(
             select(OfferPriceHistory).where(OfferPriceHistory.offer_id == offer.id)
         ).scalars().all()
-        assert len(history) == 1
-        assert float(history[0].price) == 1999.0
+        assert len(history) == 0
 
 
 # 5. Idempotency on repeated collection
@@ -415,15 +414,13 @@ def test_price_change_updates_offer_and_records_history(db):
         assert len(offers) == 1
         assert float(offers[0].price) == 2499.0
 
-        # Verify price history has 2 records
+        # AFC-03C.1 compliance: Amazon offers do not persist OfferPriceHistory rows.
         history = session.execute(
             select(OfferPriceHistory)
             .where(OfferPriceHistory.offer_id == offers[0].id)
             .order_by(OfferPriceHistory.observed_at.asc())
         ).scalars().all()
-        assert len(history) == 2
-        assert float(history[0].price) == 2999.0
-        assert float(history[1].price) == 2499.0
+        assert len(history) == 0
 
 
 # 7. Cross-retailer isolation with GTIN match

@@ -615,6 +615,7 @@ function renderEditor(el) {
     <section class="panel">
       <div class="step">02 — VISUAL CONTENT</div>
       <h2>Image gallery</h2>
+      ${isProduct && !s.media.length ? `<div class="offer" style="margin-bottom:8px;"><strong class="error-text">Missing product image</strong> <span class="muted">· No authorized product images supplied. Do not substitute unrelated images.</span></div>` : ""}
       <div class="upload" id="ed-dropzone">
         <strong>Upload multiple images</strong>
         <p class="muted" style="margin:4px 0;">Primary, front, side, back and detail views</p>
@@ -743,6 +744,9 @@ function renderEditor(el) {
           <strong>Automated Enrichment &amp; Quality Summary (read-only)</strong>
           <p class="muted" style="margin-top:4px;">M3 refs: ${esc(((s.extension_payload.fashion_enrichment?.provenance_buckets?.m3_knowledge_refs) || []).map((r) => r.doc_id).join(", ") || "None")} · Blockers: ${esc(((s.extension_payload.quality_and_content?.hard_compliance_blockers) || []).join(", ") || "None")}</p>
           <p class="muted" style="margin-top:4px;">Missing: ${esc(((s.extension_payload.fashion_enrichment?.provenance_buckets?.unknown_attributes) || []).join(", ") || "None")} · Fit guarantee: false · Personal recommendation: false</p>
+          ${(s.extension_payload.source_conflicts || []).length ? `<div style="margin-top:6px;"><strong>Quality Conflicts:</strong> ${(s.extension_payload.source_conflicts || []).map((c) => `<div class="error-text" style="font-size:12px;">${esc(c.code || "CONFLICT")}: ${esc(c.message || "")}</div>`).join("")}</div>` : ""}
+          ${s.extension_payload.amazon_source_facts ? `<div style="margin-top:6px;font-size:12px;" class="muted"><strong>Source Provenance:</strong> ${esc(s.extension_payload.verification_status || "founder_supplied_unverified")} · Independently verified: ${s.extension_payload.independently_verified_against_amazon ? "true" : "false"} · ASIN: ${esc(s.extension_payload.asin || "—")} · Image status: ${esc(s.extension_payload.image_status || "MISSING_PRODUCT_IMAGE")} · Affiliate: ${esc(s.extension_payload.affiliate_verification_status || "MISSING_AFFILIATE_LINK")}</div>` : ""}
+          ${s.extension_payload.mpn_hint_note ? `<p class="muted" style="margin-top:4px;font-size:12px;">${esc(s.extension_payload.mpn_hint_note)}</p>` : ""}
         </div>` : ""}
       <details>
         <summary>Knowledge reference links (${s.knowledge_mappings.length})</summary>
@@ -1162,20 +1166,32 @@ async function renderAdvanced(el) {
         <p class="muted" style="margin-bottom:10px;">Uses server-side tracking config, sequential Qwen3-VL OCR, rights gate, and fail-closed Short Link verification. Never auto-publishes.</p>
         <div class="grid">
           <div class="field"><label>Original Amazon Product URL</label><input id="cc-url" placeholder="https://www.amazon.in/.../dp/ASIN" /></div>
-          <div class="field"><label>ASIN (10-char)</label><input id="cc-asin" placeholder="B0H8SWQBNL" /></div>
+          <div class="field"><label>ASIN (10-char, optional if in URL)</label><input id="cc-asin" placeholder="B0DP7PQX5Y" /></div>
+        </div>
+        <div class="field" style="margin:8px 0;">
+          <label>Copied Product Information (title, About this item, Additional information, Style, Item details, pricing, ratings, variants)</label>
+          <textarea id="cc-raw-text" rows="10" style="width:100%;font-family:monospace;font-size:12px;" placeholder="Paste copied Amazon product text here. Leave missing fields absent — do not invent data."></textarea>
         </div>
         <div class="grid">
-          <div class="field"><label>Amazon Short Link (link.amazon / amzn.to)</label><input id="cc-short" placeholder="https://link.amazon/..." /></div>
+          <div class="field"><label>Source Observation Date</label><input id="cc-observed-at" type="date" value="${new Date().toISOString().slice(0, 10)}" /></div>
+          <div class="field"><label>Intended Use</label><select id="cc-intended-use"><option value="internal_review">Internal review draft</option><option value="preview_only">Isolated preview only</option></select></div>
+        </div>
+        <div class="field" style="margin:6px 0;"><label>Source Permission Note</label><input id="cc-perm-note" placeholder="e.g. Founder-supplied Amazon listing text for internal draft review only" /></div>
+        <div class="grid">
+          <div class="field"><label>Amazon Short Link (optional — SiteStripe)</label><input id="cc-short" placeholder="https://link.amazon/..." /></div>
           <div class="field"><label>Expanded Destination URL (internal only)</label><input id="cc-exp" placeholder="https://www.amazon.in/dp/ASIN?tag=..." /></div>
         </div>
         <div class="grid">
-          <div class="field"><label>Permitted Screenshot (optional, ≤10 MB)</label><input id="cc-shot" type="file" accept="image/png,image/jpeg,image/webp" /></div>
-          <div class="field"><label>Authorized Image Rights Evidence Ref (optional)</label><input id="cc-rights" placeholder="Leave blank if VISUAL_RIGHTS_PENDING" /></div>
+          <div class="field"><label>Permitted Screenshot / Image (optional, ≤10 MB)</label><input id="cc-shot" type="file" accept="image/png,image/jpeg,image/webp" /></div>
+          <div class="field"><label>Authorized Image Rights Evidence Ref (optional)</label><input id="cc-rights" placeholder="Leave blank if MISSING_PRODUCT_IMAGE" /></div>
         </div>
-        <label style="display:flex;gap:6px;align-items:center;margin:8px 0;font-weight:400;">
-          <input type="checkbox" id="cc-confirm" /> Founder confirmed product &amp; variant match (attestation only)
+        <label class="check" style="margin:8px 0;">
+          <input type="checkbox" id="cc-persist" style="width:auto;" /> Confirm source permission for persistent internal draft in Products (never publishes)
         </label>
-        <button type="button" class="primary" id="cc-run-single">Prepare Assisted Draft</button>
+        <label class="check" style="margin:4px 0 8px;">
+          <input type="checkbox" id="cc-confirm" style="width:auto;" /> Founder confirmed product &amp; variant match (attestation only)
+        </label>
+        <button type="button" class="primary" id="cc-run-single">Process Product</button>
         <div id="cc-single-out" style="margin-top:12px;"></div>`;
       $("cc-run-single").addEventListener("click", async () => {
         const out = $("cc-single-out");
@@ -1192,11 +1208,18 @@ async function renderAdvanced(el) {
             });
           }
           const rightsRef = $("cc-rights").value.trim();
+          const storageOk = $("cc-persist").checked;
           const res = await api("/assisted-amazon-draft", {
             method: "POST",
             body: JSON.stringify({
               original_product_url: $("cc-url").value.trim(),
               asin: $("cc-asin").value.trim(),
+              raw_product_text: $("cc-raw-text").value,
+              observed_at: $("cc-observed-at").value || null,
+              intended_use: $("cc-intended-use").value,
+              source_permission_note: $("cc-perm-note").value.trim() || null,
+              persist_draft: storageOk,
+              storage_authorized: storageOk,
               affiliate_short_link: $("cc-short").value.trim() || null,
               expanded_destination_url: $("cc-exp").value.trim() || null,
               founder_confirmed: $("cc-confirm").checked,
@@ -1208,36 +1231,77 @@ async function renderAdvanced(el) {
           const d = res.draft || {};
           const qc = res.quality_and_content || {};
           const gc = qc.generated_content || {};
+          const fe = res.fashion_enrichment || {};
+          const dg = (fe.provenance_buckets || {}).derived_general_guidance || {};
           const blockers = qc.hard_compliance_blockers || [];
+          const conflicts = res.source_conflicts || [];
           const m3 = (gc.m3_knowledge_refs || []).map((r) => r.doc_id);
-          const missing = gc.missing_information || [];
+          const missing = res.missing_fields || gc.missing_information || [];
           out.innerHTML = `
             <div class="offer">
-              <div class="between"><strong>Draft Prepared (${esc(res.asin || "unknown")})</strong><span class="chip">${esc(av.status || "UNKNOWN")}</span></div>
-              <p class="muted" style="margin-top:4px;">Title: ${esc(d.title || "—")} · Brand: ${esc(d.brand || "—")} · Color: ${esc(d.color || "—")} · Material: ${esc(d.material || "—")} · Fit: ${esc(d.fit || "—")} · Price: ${esc(d.price || "—")}</p>
-              <p class="muted" style="margin-top:4px;">Customer buy_url: ${esc(res.customer_buy_url || "null (blocked)")} · Price history allowed: false · Auto-publish: false</p>
+              <div class="between">
+                <strong>${esc(d.brand || "Unknown")} · ${esc(res.asin || "unknown")} (${esc(res.draft_action || "preview_only")})</strong>
+                <span class="chip">${esc(res.image_status || "MISSING_PRODUCT_IMAGE")}</span>
+              </div>
+              <p style="margin-top:4px;"><strong>Classification:</strong> ${esc(d.primary_category || "—")} → ${esc(d.primary_subcategory || "—")} · <strong>Gender:</strong> ${esc(d.gender || "—")} · <strong>Product type:</strong> ${esc(d.product_type || "—")}</p>
+              <p class="muted" style="margin-top:4px;">Title: ${esc(d.title || "—")} · Color: ${esc(d.color || "—")} · Material: ${esc(d.material || "Unknown")} · Fit: ${esc(d.fit || "—")} · Pattern: ${esc(d.pattern || "—")} · Collar: ${esc(d.collar_style || "—")} · Sleeve: ${esc(d.sleeve_type || "—")}</p>
+              <p class="muted" style="margin-top:4px;">Price: ${esc(d.price ?? "Unknown")} · MRP: ${esc(d.mrp ?? "Unknown")} · Availability: ${esc(d.availability ?? "Unknown")} · Rating: ${esc(d.rating ?? "—")} (${esc(d.review_count ?? "—")} reviews)</p>
+              <p class="muted" style="margin-top:4px;">Provenance: ${esc(res.verification_status || "founder_supplied_unverified")} · Independently verified: ${res.independently_verified_against_amazon ? "true" : "false"} · Affiliate: ${esc(av.status || "MISSING_AFFILIATE_LINK")} · buy_url: ${esc(res.customer_buy_url || "null (blocked)")}</p>
+              ${res.storage_blocker ? `<p class="error-text" style="margin-top:4px;">${esc(res.storage_blocker)}</p>` : ""}
+              ${conflicts.length ? `<div style="margin-top:6px;"><strong>Quality Conflicts (${conflicts.length}):</strong>${conflicts.map((c) => `<div class="error-text" style="font-size:12px;">${esc(c.code)}: ${esc(c.message)}</div>`).join("")}</div>` : ""}
+              ${res.mpn_hint_note ? `<p class="muted" style="margin-top:4px;font-size:12px;">${esc(res.mpn_hint_note)}</p>` : ""}
               <p style="margin-top:6px;"><strong>Compliance Blockers (${blockers.length}):</strong> ${blockers.length ? blockers.map((b) => `<span class="chip">${esc(b)}</span>`).join(" ") : "None"}</p>
+              <p class="muted" style="margin-top:4px;"><strong>Fashion Intelligence (derived, separate from source facts):</strong> Style: ${esc((dg.style_classification || []).join(", ") || "—")} · Colors: ${esc((dg.compatible_colors || []).join(", ") || "—")} · Pair with: ${esc((dg.compatible_garments || []).join(", ") || "—")} · Footwear: ${esc((dg.compatible_footwear || []).join(", ") || "—")}</p>
               <p class="muted" style="margin-top:4px;"><strong>M3 Knowledge Refs:</strong> ${esc(m3.join(", ") || "None")} · <strong>Missing:</strong> ${esc(missing.join(", ") || "None")}</p>
-              <p class="muted" style="margin-top:4px;"><strong>Draft Summary:</strong> ${esc(gc.summary || "—")}</p>
-              <button type="button" class="small primary" id="cc-open-editor" style="margin-top:8px;">Open in Product Studio (Draft)</button>
+              <button type="button" class="small primary" id="cc-open-editor" style="margin-top:8px;">${res.catalogue_entry_id ? "Open Saved Draft in Products" : "Open in Product Studio (Draft)"}</button>
             </div>`;
-          $("cc-open-editor").addEventListener("click", () => {
-            openNewEditor("A");
-            state.editor.title = d.title || "";
-            state.editor.brand = d.brand || "";
-            state.editor.offers = [{
-              retailer_slug: "amazon_in",
-              product_url: res.original_product_url || "",
-              affiliate_url: $("cc-short").value.trim() || "",
-              expanded_destination_url: $("cc-exp").value.trim() || "",
-              price: d.price || "",
-              in_stock: "In stock",
-              last_checked_at: new Date().toISOString().slice(0, 10),
-              founder_confirmed: false,
+          $("cc-open-editor").addEventListener("click", async () => {
+            if (res.catalogue_entry_id) {
+              const saved = await api(`/entries/${res.catalogue_entry_id}`);
+              await openStudio("product", saved);
+              return;
+            }
+            const ext = {
+              asin: res.asin,
+              original_product_url: res.original_product_url,
+              prod_brand: d.brand,
+              prod_color: d.color,
+              prod_fit: d.fit,
+              prod_pattern: d.pattern,
+              prod_material: d.material,
+              amazon_source_facts: d,
+              source_conflicts: conflicts,
+              mpn_hint_note: res.mpn_hint_note,
+              image_status: res.image_status,
               affiliate_verification_status: av.status || "MISSING_AFFILIATE_LINK",
-              persisted: false,
-            }];
-            render();
+              verification_status: res.verification_status,
+              independently_verified_against_amazon: false,
+              fashion_enrichment: fe,
+              quality_and_content: qc,
+            };
+            await openStudio("product", {
+              content_family: "A",
+              primary_category: d.primary_category || "Clothing",
+              primary_subcategory: d.primary_subcategory || "T-shirts and polos",
+              title: d.title || "",
+              short_description: (gc.summary || d.title || ""),
+              collection_code: res.collection_code || "",
+              extension_payload: ext,
+              media: [],
+              variants: [],
+              offers: [{
+                retailer_slug: "amazon_in",
+                product_url: res.original_product_url || "",
+                affiliate_url: $("cc-short").value.trim() || "",
+                expanded_destination_url: $("cc-exp").value.trim() || "",
+                price: d.price || "",
+                in_stock: d.availability || "Unknown",
+                last_checked_at: $("cc-observed-at").value || new Date().toISOString().slice(0, 10),
+                founder_confirmed: false,
+                affiliate_verification_status: av.status || "MISSING_AFFILIATE_LINK",
+                persisted: false,
+              }],
+            });
           });
         } catch (err) {
           out.innerHTML = `<p class="error-text">${esc(err.message)}</p>`;
@@ -1273,7 +1337,7 @@ async function renderAdvanced(el) {
           <div class="field"><label>Campaign Code</label><input id="cmp-code" placeholder="CMP-OXFORD-01" /></div>
           <div class="field"><label>Category</label><input id="cmp-cat" value="Clothing" /></div>
           <div class="field"><label>Target Qty</label><input id="cmp-qty" type="number" value="5" min="1" /></div>
-          <div class="field"><label>Source</label><select id="cmp-src"><option value="amazon_in_assisted">amazon_in_assisted</option><option value="wikimedia_commons">wikimedia_commons (noncommercial CC/PD)</option><option value="admitad_india">admitad_india (awaiting auth)</option></select></div>
+          <div class="field"><label>Source</label><select id="cmp-src"><option value="amazon_in_assisted">amazon_in_assisted</option><option value="amazon_in">amazon_in (PA-API / Creators API — awaiting auth)</option><option value="wikimedia_commons">wikimedia_commons (paused — isolated reference)</option><option value="admitad_india">admitad_india (awaiting auth)</option></select></div>
         </div>
         <button type="button" class="primary" id="cmp-create">Create Campaign</button>
         <div id="cmp-list" style="margin-top:12px;">
