@@ -769,6 +769,7 @@ def test_replay_bound_actor_assertion_and_storage_isolation(isolated_client):
 
 
 def test_r2_storage_selection_reuses_default_adapter(monkeypatch):
+    from pathlib import Path
     from app.application import catalogue_service
     from app.infrastructure.external import storage as storage_mod
     from app.infrastructure.external.local_catalogue_storage import LocalCatalogueObjectStorage
@@ -805,6 +806,7 @@ def test_saved_content_lifecycle_and_rights_takedown(isolated_client, monkeypatc
     from uuid import uuid4
 
     from app.api.routers.looks import _record_to_schema, _resolve_published_catalogue
+    from pathlib import Path
     from app.application import catalogue_service
     from app.infrastructure.external.local_catalogue_storage import LocalCatalogueObjectStorage
     from app.infrastructure.external.production_visual_asset_storage import ProductionVisualAssetStorage
@@ -985,3 +987,469 @@ def test_saved_content_lifecycle_and_rights_takedown(isolated_client, monkeypatc
         assert out.availabilityStatus == "unavailable"
         assert out.unavailableReason == "not_found"
         assert "image_url" not in out.snapshot
+
+
+def test_submit_unified_entry_forwards_view_role_and_preserves_legacy_callers(isolated_client, tmp_path):
+    """ADI-04A.1: submit_unified_entry forwards supported view_role values and rejects invalid ones."""
+    import asyncio, base64, io
+    from uuid import UUID
+    from PIL import Image
+    from pathlib import Path
+    from app.application import catalogue_service
+    from app.infrastructure.db.models import VisualAssetRow
+    from app.infrastructure.external.local_catalogue_storage import LocalCatalogueObjectStorage
+    from app.infrastructure.external.production_visual_asset_storage import ProductionVisualAssetStorage
+
+    def _webp_b64(color):
+        buf = io.BytesIO()
+        Image.new("RGB", (64, 64), color).save(buf, format="WEBP")
+        return base64.b64encode(buf.getvalue()).decode("ascii")
+
+    _, SessionLocal = isolated_client
+    storage = ProductionVisualAssetStorage(LocalCatalogueObjectStorage(root=tmp_path / "vr_media"))
+
+    async def _run():
+        with SessionLocal() as db:
+            # 1. Four-view hairstyle (front, left, right, back)
+            res_hair = await catalogue_service.submit_unified_entry(
+                db,
+                payload={
+                    "collection_code": "FV-HAI-TEST-001",
+                    "content_family": "D",
+                    "primary_category": "Hairstyles",
+                    "primary_subcategory": "Short",
+                    "title": "Test Four-View Hair",
+                    "knowledge_mappings": [{"canonical_doc_id": "term-hair-french-crop", "mapping_role": "primary"}],
+                    "media": [
+                        {
+                            "filename": f"{vr}.webp",
+                            "content_type": "image/webp",
+                            "content_base64": _webp_b64((i * 40 + 10, 50, 90)),
+                            "asset_role": "primary" if i == 0 else "detail",
+                            "sort_order": i,
+                            "view_role": vr.upper() if i == 1 else vr,
+                            "provider": "adi04a_test",
+                            "source_page_url": "test://adi04a/hair",
+                            "license_label": "Synthetic test fixture",
+                            "license_source_url": "test://adi04a/hair",
+                            "attribution_text": "ADI-04A fixture",
+                            "rights_status": "rights_check_required",
+                        }
+                        for i, vr in enumerate(["front", "left", "right", "back"])
+                    ],
+                },
+                actor_id="adi04a-test",
+                storage=storage,
+            )
+            assert res_hair["status"] == "draft"
+            assert not res_hair["failed_media"]
+            hair_assets = (
+                db.query(VisualAssetRow)
+                .filter(VisualAssetRow.catalogue_entry_id == UUID(res_hair["entry"]["id"]))
+                .order_by(VisualAssetRow.sort_order.asc())
+                .all()
+            )
+            assert [a.view_role for a in hair_assets] == ["front", "left", "right", "back"]
+
+            # 2. Four-view beard (front, left, right, neckline)
+            res_beard = await catalogue_service.submit_unified_entry(
+                db,
+                payload={
+                    "collection_code": "FV-BEA-TEST-001",
+                    "content_family": "D",
+                    "primary_category": "Beard and grooming",
+                    "primary_subcategory": "Beard styles",
+                    "title": "Test Four-View Beard",
+                    "knowledge_mappings": [{"canonical_doc_id": "term-grooming-short-boxed-beard", "mapping_role": "primary"}],
+                    "media": [
+                        {
+                            "filename": f"{vr}.webp",
+                            "content_type": "image/webp",
+                            "content_base64": _webp_b64((20, i * 40 + 30, 60)),
+                            "asset_role": "primary" if i == 0 else "detail",
+                            "sort_order": i,
+                            "view_role": vr,
+                            "provider": "adi04a_test",
+                            "source_page_url": "test://adi04a/beard",
+                            "license_label": "Synthetic test fixture",
+                            "license_source_url": "test://adi04a/beard",
+                            "attribution_text": "ADI-04A fixture",
+                            "rights_status": "rights_check_required",
+                        }
+                        for i, vr in enumerate(["front", "left", "right", "neckline"])
+                    ],
+                },
+                actor_id="adi04a-test",
+                storage=storage,
+            )
+            assert res_beard["status"] == "draft"
+            assert not res_beard["failed_media"]
+            beard_assets = (
+                db.query(VisualAssetRow)
+                .filter(VisualAssetRow.catalogue_entry_id == UUID(res_beard["entry"]["id"]))
+                .order_by(VisualAssetRow.sort_order.asc())
+                .all()
+            )
+            assert [a.view_role for a in beard_assets] == ["front", "left", "right", "neckline"]
+
+            # 3. Legacy caller omitting view_role + invalid view_role rejected cleanly
+            from app.domain.catalogue_contract import load_category_inventory
+            prod_cat = next(r for r in load_category_inventory() if r["content_family"] == "A")
+            res_prod = await catalogue_service.submit_unified_entry(
+                db,
+                payload={
+                    "collection_code": "FV-PRO-TEST-001",
+                    "content_family": "A",
+                    "primary_category": prod_cat["primary_category"],
+                    "primary_subcategory": prod_cat["primary_subcategory"],
+                    "title": "Legacy Product Without View Role",
+                    "media": [
+                        {
+                            "filename": "ok.webp",
+                            "content_type": "image/webp",
+                            "content_base64": _webp_b64((120, 80, 40)),
+                            "asset_role": "primary",
+                            "sort_order": 0,
+                            "provider": "adi04a_test",
+                            "source_page_url": "test://adi04a/prod",
+                            "license_label": "Synthetic test fixture",
+                            "license_source_url": "test://adi04a/prod",
+                            "attribution_text": "ADI-04A fixture",
+                            "rights_status": "rights_check_required",
+                        },
+                        {
+                            "filename": "bad.webp",
+                            "content_type": "image/webp",
+                            "content_base64": _webp_b64((200, 10, 10)),
+                            "asset_role": "detail",
+                            "sort_order": 1,
+                            "view_role": "top_down_invalid",
+                            "provider": "adi04a_test",
+                            "source_page_url": "test://adi04a/prod",
+                            "license_label": "Synthetic test fixture",
+                            "license_source_url": "test://adi04a/prod",
+                            "attribution_text": "ADI-04A fixture",
+                            "rights_status": "rights_check_required",
+                        },
+                    ],
+                },
+                actor_id="adi04a-test",
+                storage=storage,
+            )
+            prod_assets = (
+                db.query(VisualAssetRow)
+                .filter(VisualAssetRow.catalogue_entry_id == UUID(res_prod["entry"]["id"]))
+                .order_by(VisualAssetRow.sort_order.asc())
+                .all()
+            )
+            assert len(prod_assets) == 1
+            assert prod_assets[0].view_role is None
+            assert len(res_prod["failed_media"]) == 1
+            assert res_prod["failed_media"][0]["code"] == "VALIDATION_ERROR"
+
+    asyncio.run(_run())
+
+
+def test_local_catalogue_media_root_configuration(monkeypatch, tmp_path):
+    """ADI-04A.2: explicit FANSIVIBE_CATALOGUE_LOCAL_MEDIA_ROOT config, safe validation, R2 isolation."""
+    from pathlib import Path
+    from app.application import catalogue_service
+    from app.config.settings import get_settings
+    from app.domain.ports.storage import StoragePayloadError
+    from app.infrastructure.external import storage as storage_mod
+    from app.infrastructure.external.local_catalogue_storage import LocalCatalogueObjectStorage
+
+    configured = (tmp_path / "durable_media").resolve()
+    monkeypatch.setenv("MEDIA_STORAGE_PROVIDER", "fake")
+    monkeypatch.setenv("FANSIVIBE_CATALOGUE_LOCAL_MEDIA_ROOT", str(configured))
+    monkeypatch.delenv("R2_BUCKET_NAME", raising=False)
+    get_settings.cache_clear()
+    try:
+        vis = catalogue_service.get_default_catalogue_visual_storage()
+        assert isinstance(vis._storage, LocalCatalogueObjectStorage)
+        assert vis._storage._root == configured
+
+        # Default fallback when unset
+        monkeypatch.delenv("FANSIVIBE_CATALOGUE_LOCAL_MEDIA_ROOT", raising=False)
+        get_settings.cache_clear()
+        default_vis = catalogue_service.get_default_catalogue_visual_storage()
+        assert isinstance(default_vis._storage, LocalCatalogueObjectStorage)
+        assert default_vis._storage._root.name == "catalogue_media"
+
+        # Invalid roots rejected
+        with pytest.raises(StoragePayloadError):
+            LocalCatalogueObjectStorage(root=Path("relative/path"))
+        with pytest.raises(StoragePayloadError):
+            LocalCatalogueObjectStorage(root=Path("/"))
+        a_file = tmp_path / "not_a_dir"
+        a_file.write_bytes(b"x")
+        with pytest.raises(StoragePayloadError):
+            LocalCatalogueObjectStorage(root=a_file)
+
+        # R2 ignores local media root setting completely
+        sentinel = object()
+        monkeypatch.setattr(storage_mod, "get_default_storage_adapter", lambda _s: sentinel)
+        monkeypatch.setenv("MEDIA_STORAGE_PROVIDER", "r2")
+        monkeypatch.setenv("R2_BUCKET_NAME", "fansivibe-test-bucket")
+        monkeypatch.setenv("R2_ACCOUNT_ID", "0" * 32)
+        monkeypatch.setenv("R2_ACCESS_KEY_ID", "test-access-key")
+        monkeypatch.setenv("R2_SECRET_ACCESS_KEY", "test-secret-key")
+        monkeypatch.setenv("FANSIVIBE_CATALOGUE_LOCAL_MEDIA_ROOT", str(configured))
+        get_settings.cache_clear()
+        r2_vis = catalogue_service.get_default_catalogue_visual_storage()
+        assert r2_vis._storage is sentinel
+    finally:
+        get_settings.cache_clear()
+
+
+def test_adi05_authoritative_resolution_and_family_d_candidate_role(isolated_client, monkeypatch, tmp_path):
+    """ADI-05: unified identity resolution (fail-closed for dev overlays) + scoped Family D candidate_role."""
+    import asyncio, io
+    from PIL import Image
+    from app.application import appearance_references, catalogue_intelligence
+    from app.application.catalogue_service import attach_media_asset, create_draft_entry, add_knowledge_mapping
+    from app.domain.catalogue_contract import KnowledgeDocIndexEntry, load_knowledge_eligibility_index
+    from app.infrastructure.external.local_catalogue_storage import LocalCatalogueObjectStorage
+    from app.infrastructure.external.production_visual_asset_storage import ProductionVisualAssetStorage
+
+    # 1. Real corpus check: all 14 canonical IDs resolve cleanly, and ALL 4 batch-03 styles stay dev_overlay / ineligible
+    load_knowledge_eligibility_index.cache_clear()
+    real_kidx = load_knowledge_eligibility_index()
+    all_14 = [
+        ("hair-french-crop", "authoritative", 1),
+        ("grooming-short-boxed-beard", "authoritative", 1),
+        ("hair-crew-cut", "authoritative", 1),
+        ("hair-buzz", "authoritative", 1),
+        ("hair-caesar", "authoritative", 1),
+        ("hair-textured-quiff", "authoritative", 1),
+        ("grooming-light-stubble", "authoritative", 1),
+        ("grooming-full-beard", "authoritative", 1),
+        ("grooming-classic-goatee", "authoritative", 1),
+        ("grooming-balbo-beard", "authoritative", 1),
+        ("hair-classic-slick-back", "dev_overlay", 1),
+        ("hair-middle-part-curtains", "dev_overlay", 1),
+        ("hair-bro-flow", "dev_overlay", 1),
+        ("hair-classic-side-part", "dev_overlay", 1),
+    ]
+    for cid, exp_layer, exp_ver in all_14:
+        res = appearance_references._resolve_term_identity(cid, real_kidx)
+        assert res is not None, f"Failed to resolve {cid}"
+        doc_id, kind = res
+        ke = real_kidx[doc_id]
+        assert ke.source_layer == exp_layer
+        assert ke.customer_eligible is False  # all 14 remain draft
+        assert ke.version == exp_ver
+    assert appearance_references._resolve_term_identity("hair-curly-taper", real_kidx) is None
+
+    # 2. Isolated eligibility test: dev_overlay rejected even if mocked customer_eligible=True;
+    #    retrieve_published_candidates upgrades ONLY authoritative eligible Hair/Beard Family D entries.
+    _, SessionLocal = isolated_client
+    storage = ProductionVisualAssetStorage(LocalCatalogueObjectStorage(root=tmp_path / "adi05_media"))
+    fake_kidx = {
+        "term-hair-french-crop": KnowledgeDocIndexEntry(
+            doc_id="term-hair-french-crop", doc_type="term", entity_kind="hair", label="French Crop",
+            authoritative_status="published", overlay_status=None, effective_status="published",
+            customer_eligible=True, source_layer="authoritative", canonical_id="hair-french-crop", version=1,
+        ),
+        "term-hair-bro-flow": KnowledgeDocIndexEntry(
+            doc_id="term-hair-bro-flow", doc_type="term", entity_kind="hair", label="Bro Flow",
+            authoritative_status=None, overlay_status="draft", effective_status="draft",
+            customer_eligible=True, source_layer="dev_overlay", canonical_id="hair-bro-flow", version=1,
+        ),
+        "term-guide-fit": KnowledgeDocIndexEntry(
+            doc_id="term-guide-fit", doc_type="guide", entity_kind="hair", label="Fit Guide",
+            authoritative_status="published", overlay_status=None, effective_status="published",
+            customer_eligible=True, source_layer="authoritative", canonical_id="guide-fit", version=1,
+        ),
+    }
+    monkeypatch.setattr(appearance_references, "load_knowledge_eligibility_index", lambda: fake_kidx)
+    monkeypatch.setattr(catalogue_intelligence, "load_knowledge_eligibility_index", lambda: fake_kidx)
+    monkeypatch.setattr(
+        "app.application.catalogue_service.load_knowledge_eligibility_index",
+        lambda: fake_kidx,
+    )
+
+    def _webp(c):
+        b = io.BytesIO()
+        Image.new("RGB", (16, 16), c).save(b, format="WEBP")
+        return b.getvalue()
+
+    with SessionLocal() as db:
+        # Eligible authoritative Family D hairstyle -> appearance_reference
+        fc = create_draft_entry(db, payload={
+            "collection_code": "FV-ADI05-FC", "content_family": "D",
+            "primary_category": "Hairstyles", "primary_subcategory": "Short",
+            "title": "French Crop Fixture", "surface_targets": ["discover"],
+        }, actor_id="adi05")
+        add_knowledge_mapping(db, entry_id=fc.id, canonical_doc_id="term-hair-french-crop", mapping_role="primary", actor_id="adi05")
+        fc.review_status = "approved"
+        fc.publication_status = "published"
+        for i, vr in enumerate(("front", "left", "right", "back")):
+            asyncio.run(attach_media_asset(
+                db, entry_id=fc.id, data=_webp((i * 40, 20, 80)), content_type="image/webp",
+                asset_role="primary" if i == 0 else "detail", sort_order=i, view_role=vr,
+                provider="adi05-test", source_page_url="test://adi05", license_label="test-only",
+                license_source_url="test://adi05", attribution_text="test-only",
+                rights_status="approved_for_public", actor_id="adi05", storage=storage,
+            ))
+
+        # Overlay-only Family D hairstyle -> MUST stay educational_context & blocked on /appearance
+        bf = create_draft_entry(db, payload={
+            "collection_code": "FV-ADI05-BF", "content_family": "D",
+            "primary_category": "Hairstyles", "primary_subcategory": "Medium",
+            "title": "Bro Flow Overlay Fixture", "surface_targets": ["discover"],
+        }, actor_id="adi05")
+        add_knowledge_mapping(db, entry_id=bf.id, canonical_doc_id="term-hair-bro-flow", mapping_role="primary", actor_id="adi05")
+        bf.review_status = "approved"
+        bf.publication_status = "published"
+
+        # Non-appearance Family D educational guide -> MUST stay educational_context
+        from app.domain.catalogue_contract import load_category_inventory
+        guide_cat = next(
+            r for r in load_category_inventory()
+            if r["content_family"] == "D"
+            and r["primary_category"] not in {"Hairstyles", "Beard and grooming"}
+        )
+        guide = create_draft_entry(db, payload={
+            "collection_code": "FV-ADI05-GD", "content_family": "D",
+            "primary_category": guide_cat["primary_category"],
+            "primary_subcategory": guide_cat["primary_subcategory"],
+            "title": "General Guide Fixture", "surface_targets": ["discover"],
+        }, actor_id="adi05")
+        add_knowledge_mapping(db, entry_id=guide.id, canonical_doc_id="term-guide-fit", mapping_role="primary", actor_id="adi05")
+        guide.review_status = "approved"
+        guide.publication_status = "published"
+        db.commit()
+
+        assert appearance_references.get_customer_appearance_reference(db, "hair-french-crop") is not None
+        assert appearance_references.get_customer_appearance_reference(db, "hair-french-crop")["evidence"]["source_layer"] == "authoritative"
+        assert appearance_references.get_customer_appearance_reference(db, "hair-bro-flow") is None
+
+        cands = catalogue_intelligence.retrieve_published_candidates(db, families=["D"])
+        role_by_code = {c["entry"]["collection_code"]: c["candidate_role"] for c in cands["candidates"]}
+        assert role_by_code["FV-ADI05-FC"] == "appearance_reference"
+        assert role_by_code["FV-ADI05-BF"] == "educational_context"
+        assert role_by_code["FV-ADI05-GD"] == "educational_context"
+
+
+def test_coi01_clothing_and_outfit_stylist_handoff_and_look_eligibility(isolated_client, monkeypatch):
+    """COI-01: Family A/C/D handoff distinguishes commercial vs reference and hides draft look components."""
+    from datetime import datetime, timezone
+    from app.ai import engine as ai_engine
+    from app.application import catalogue_intelligence
+    from app.application.catalogue_service import add_knowledge_mapping, create_draft_entry
+    from app.domain.catalogue_contract import KnowledgeDocIndexEntry, load_category_inventory
+    from app.infrastructure.db.models import LookComponent, Product, Retailer, RetailerOffer
+
+    _, SessionLocal = isolated_client
+    fake_kidx = {
+        "term-oxford-shirt": KnowledgeDocIndexEntry(
+            doc_id="term-oxford-shirt", doc_type="term", entity_kind="garment", label="Oxford Shirt",
+            authoritative_status="published", overlay_status=None, effective_status="published",
+            customer_eligible=True, source_layer="authoritative", canonical_id="oxford-shirt", version=1,
+        ),
+        "term-outfit-draft": KnowledgeDocIndexEntry(
+            doc_id="term-outfit-draft", doc_type="term", entity_kind="outfit", label="Draft Outfit",
+            authoritative_status="draft", overlay_status=None, effective_status="draft",
+            customer_eligible=False, source_layer="authoritative", canonical_id="outfit-draft", version=1,
+        ),
+    }
+    monkeypatch.setattr(catalogue_intelligence, "load_knowledge_eligibility_index", lambda: fake_kidx)
+    monkeypatch.setattr("app.application.catalogue_service.load_knowledge_eligibility_index", lambda: fake_kidx)
+
+    inv = load_category_inventory()
+    cat_a = next(r for r in inv if r["content_family"] == "A")
+    cat_c = next(r for r in inv if r["content_family"] == "C")
+    cat_d = next(r for r in inv if r["content_family"] == "D" and r["primary_category"] not in {"Hairstyles", "Beard and grooming"})
+
+    with SessionLocal() as db:
+        from uuid import uuid4
+        now = datetime.now(timezone.utc)
+        prod = Product(
+            id=uuid4(), brand="TestBrand", title="Oxford Shirt", category="tops", subcategory="shirt",
+            attributes={}, image_urls=[], first_seen_at=now, last_verified_at=now,
+            created_at=now, updated_at=now,
+        )
+        ret = Retailer(
+            id=uuid4(), slug="coi01_ret", name="TestRetailer", domain="example.com",
+            is_active=True, created_at=now, updated_at=now,
+        )
+        db.add_all([prod, ret])
+        db.flush()
+        db.add(RetailerOffer(
+            id=uuid4(),
+            product_id=prod.id,
+            retailer_id=ret.id,
+            source_product_id="coi01-ox-1",
+            product_url="https://example.com/ox",
+            price=1499,
+            currency="INR",
+            availability=True,
+            in_stock=True,
+            is_active=True,
+            last_checked_at=now,
+            created_at=now,
+            updated_at=now,
+        ))
+        a = create_draft_entry(db, payload={
+            "collection_code": "FV-COI01-A", "content_family": "A",
+            "primary_category": cat_a["primary_category"], "primary_subcategory": cat_a["primary_subcategory"],
+            "title": "Oxford Shirt Product", "short_description": "Commercial shirt.",
+            "surface_targets": ["discover"], "target_product_id": str(prod.id),
+        }, actor_id="coi01")
+        add_knowledge_mapping(db, entry_id=a.id, canonical_doc_id="term-oxford-shirt", mapping_role="primary", actor_id="coi01")
+        a.target_product_id = prod.id
+        a.review_status = "approved"
+        a.publication_status = "published"
+
+        draft_comp = create_draft_entry(db, payload={
+            "collection_code": "FV-COI01-DRAFT", "content_family": "A",
+            "primary_category": cat_a["primary_category"], "primary_subcategory": cat_a["primary_subcategory"],
+            "title": "Secret Draft Trousers", "surface_targets": ["discover"],
+        }, actor_id="coi01")
+
+        c = create_draft_entry(db, payload={
+            "collection_code": "FV-COI01-C", "content_family": "C",
+            "primary_category": cat_c["primary_category"], "primary_subcategory": cat_c["primary_subcategory"],
+            "title": "Smart Casual Outfit", "short_description": "Oxford shirt + trousers.",
+            "surface_targets": ["discover"],
+        }, actor_id="coi01")
+        add_knowledge_mapping(db, entry_id=c.id, canonical_doc_id="term-oxford-shirt", mapping_role="primary", actor_id="coi01")
+        add_knowledge_mapping(db, entry_id=c.id, canonical_doc_id="term-outfit-draft", mapping_role="secondary", actor_id="coi01")
+        db.add_all([
+            LookComponent(id=uuid4(), look_entry_id=c.id, slot_name="top", component_entry_id=a.id, sort_order=0, is_required=True, created_at=now),
+            LookComponent(id=uuid4(), look_entry_id=c.id, slot_name="bottom", component_entry_id=draft_comp.id, placeholder_label="Tailored trousers", sort_order=1, is_required=True, created_at=now),
+        ])
+        c.review_status = "approved"
+        c.publication_status = "published"
+
+        d = create_draft_entry(db, payload={
+            "collection_code": "FV-COI01-D", "content_family": "D",
+            "primary_category": cat_d["primary_category"], "primary_subcategory": cat_d["primary_subcategory"],
+            "title": "Oxford Reference Guide", "short_description": "Illustration only.",
+            "surface_targets": ["discover"],
+        }, actor_id="coi01")
+        add_knowledge_mapping(db, entry_id=d.id, canonical_doc_id="term-oxford-shirt", mapping_role="primary", actor_id="coi01")
+        d.review_status = "approved"
+        d.publication_status = "published"
+        db.commit()
+
+        ctx_a = catalogue_intelligence.build_stylist_context_from_entry(db, entry=a, user_question="Price?")
+        ctx_c = catalogue_intelligence.build_stylist_context_from_entry(db, entry=c, user_question="Components?")
+        ctx_d = catalogue_intelligence.build_stylist_context_from_entry(db, entry=d, user_question="Buy?")
+
+    assert ctx_a["is_commercial_product"] is True and len(ctx_a["offers"]) == 1
+    assert ctx_c["is_commercial_product"] is False
+    bottom = next(x for x in ctx_c["look_components"] if x["slot_name"] == "bottom")
+    assert bottom["component_collection_code"] is None and bottom["component_title"] == "Tailored trousers"
+    assert ctx_d["is_commercial_product"] is False
+
+    rep_a = ai_engine._selected_appearance_reference_reply(ctx_a, None, "Price?", authenticated=False)
+    rep_c = ai_engine._selected_appearance_reference_reply(ctx_c, None, "Components?", authenticated=False)
+    rep_d = ai_engine._selected_appearance_reference_reply(ctx_d, None, "Buy?", authenticated=False)
+
+    assert rep_a is not None and rep_a.cards[0].kind == "commercial_product" and "TestRetailer INR 1499" in rep_a.text
+    assert rep_c is not None and rep_c.cards[0].kind == "composite_look" and "Secret Draft Trousers" not in rep_c.text and "not a purchasable bundle" in rep_c.text
+    assert rep_d is not None and rep_d.cards[0].kind == "reference_illustration" and "not a purchasable retailer product" in rep_d.text
+    for rep in (rep_a, rep_c, rep_d):
+        assert "Oxford Shirt" in rep.text and "not guaranteed without verified garment and user measurements" in rep.text

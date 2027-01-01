@@ -468,6 +468,15 @@ function collectStudio() {
   if (s.guidance) s.extension_payload.cs_practical_guidance = s.guidance; else delete s.extension_payload.cs_practical_guidance;
 }
 
+const VIEW_ROLE_LABELS = {
+  front: "Front",
+  left: "Left",
+  right: "Right",
+  back: "Back",
+  neckline: "Neckline",
+};
+const formatViewRole = (r) => (typeof r === "string" ? (VIEW_ROLE_LABELS[r.trim().toLowerCase()] || "") : "");
+
 function studioToDetailSnapshot() {
   const s = state.studio;
   const specs = {};
@@ -478,6 +487,7 @@ function studioToDetailSnapshot() {
       specs[f.display_name] = Array.isArray(v) ? v.join(", ") : String(v);
     }
   }
+  const ext = s.extension_payload || {};
   return {
     isPreview: true,
     published: s.publication_status === "published",
@@ -487,7 +497,27 @@ function studioToDetailSnapshot() {
     title: s.title || "Untitled draft",
     subtitle: s.subtitle || "",
     description: s.short_description || "No description entered yet.",
-    images: s.media.map((m) => ({ src: m.full_url || m.preview_url || m.data_url || "", role: m.asset_role, variant_id: m.variant_id || m.variant_client_id || null })),
+    review_status: s.review_status || "unknown",
+    publication_status: s.publication_status || "unknown",
+    professional_review_status: ext.professional_review_status || "not recorded",
+    usage_rights_status: ext.usage_rights_status || "unknown",
+    knowledge: (s.knowledge_mappings || []).map((km) => ({
+      doc_id: km.canonical_doc_id || "",
+      role: km.mapping_role || "primary",
+      version: ext.ffo_doc_version ?? null,
+    })).filter((km) => km.doc_id),
+    images: s.media.map((m) => {
+      const fullSrc = m.asset_id ? `/api/media/${m.asset_id}/content?variant=original` : (m.full_url || m.preview_url || m.data_url || "");
+      const thumbSrc = m.asset_id ? `/api/media/${m.asset_id}/content?variant=thumbnail` : (m.preview_url || m.data_url || m.full_url || "");
+      return {
+        src: fullSrc,
+        full_src: fullSrc,
+        thumb_src: thumbSrc,
+        role: m.asset_role,
+        view_role: m.view_role || null,
+        variant_id: m.variant_id || m.variant_client_id || null,
+      };
+    }),
     specs,
     variants: s.variants.map((v, i) => ({ id: v.client_id || String(i), color: v.color, size: v.size, sku: v.sku })),
     offers: s.offers.filter((o) => o.product_url).map((o) => ({
@@ -525,13 +555,31 @@ function openDetailFromEntry(e, backView) {
     title: e.title || "Untitled",
     subtitle: e.subtitle || "",
     description: e.short_description || "",
-    images: (e.media || []).map((m) => ({
-      src: m.signed_url || m.preview_url || `/api/media/${m.id}/content?variant=original`,
-      asset_id: m.id,
-      role: m.asset_role,
-      variant_id: m.variant_id || null,
-      provenance: m.provenance || null,
-    })),
+    review_status: e.review_status || "unknown",
+    publication_status: e.publication_status || "unknown",
+    professional_review_status: ext.professional_review_status || "not recorded",
+    usage_rights_status: ext.usage_rights_status || e.media?.[0]?.provenance?.rights_status || "unknown",
+    knowledge: (e.knowledge_mappings || []).length
+      ? (e.knowledge_mappings || []).map((km) => ({
+          doc_id: km.canonical_doc_id || "",
+          role: km.mapping_role || "primary",
+          version: ext.ffo_doc_version ?? null,
+        })).filter((km) => km.doc_id)
+      : (ext.ffo_doc_id ? [{ doc_id: ext.ffo_doc_id, role: "primary", version: ext.ffo_doc_version ?? null }] : []),
+    images: (e.media || []).map((m) => {
+      const fullSrc = m.id ? `/api/media/${m.id}/content?variant=original` : (m.signed_url || m.preview_url || "");
+      const thumbSrc = m.id ? `/api/media/${m.id}/content?variant=thumbnail` : (m.preview_url || m.signed_url || "");
+      return {
+        src: fullSrc,
+        full_src: fullSrc,
+        thumb_src: thumbSrc,
+        asset_id: m.id,
+        role: m.asset_role,
+        view_role: m.view_role || null,
+        variant_id: m.variant_id || null,
+        provenance: m.provenance || null,
+      };
+    }),
     visual_assessment: e.visual_assessment || ext._visual_assessment || null,
     fashion_intelligence: ext.fashion_intelligence || null,
     source_meta: {
@@ -1030,14 +1078,25 @@ function renderDetail(el) {
         <span class="pill ${det.published ? "published" : "pending_review"}">${det.published ? "Published" : "Preview — not published"}</span>
       </div>
       <div class="panel">
-        ${det.images.length ? `<img id="det-hero" class="hero" src="${esc(det.images[0].src)}" alt="${esc(det.title)}" />` : `<div class="entry-placeholder" style="height:280px;">No image added yet</div>`}
-        ${det.images.length > 1 ? `<div class="gallery">${det.images.map((im, i) => `<div class="asset" style="cursor:pointer;padding:6px;" data-thumb="${i}"><img src="${esc(im.src)}" style="height:90px;" /></div>`).join("")}</div>` : ""}
+        ${det.images.length ? `<img id="det-hero" class="hero" src="${esc(det.images[0].full_src || det.images[0].src)}" alt="${esc(det.title)}" />` : `<div class="entry-placeholder" style="height:280px;">No image added yet</div>`}
+        ${det.images.length && formatViewRole(det.images[0].view_role) ? `<div id="det-view-label" style="margin-top:8px;font-size:13px;color:#415669;">Selected view: <strong>${esc(formatViewRole(det.images[0].view_role))}</strong></div>` : ""}
+        ${det.images.length > 1 ? `<div class="gallery">${det.images.map((im, i) => {
+          const roleLabel = formatViewRole(im.view_role);
+          return `<div class="asset" style="cursor:pointer;padding:6px;text-align:center;" data-thumb="${i}"><img src="${esc(im.thumb_src || im.src)}" style="height:90px;" alt="${esc(roleLabel || det.title)}" />${roleLabel ? `<div style="font-size:12px;margin-top:4px;font-weight:600;">${esc(roleLabel)}</div>` : ""}</div>`;
+        }).join("")}</div>` : ""}
       </div>
       <div class="panel">
-        <small>${esc(det.category)}</small>
+        <small>${esc(det.category)}${det.code ? ` · <span id="det-code">${esc(det.code)}</span>` : ""}</small>
         <h1 style="margin-top:4px;">${esc(det.title)}</h1>
         ${det.subtitle ? `<p class="muted">${esc(det.subtitle)}</p>` : ""}
         <p>${esc(det.description)}</p>
+        <h2>Identity &amp; Review Status</h2>
+        <div class="spec"><span>Collection code</span><strong>${esc(det.code || "not recorded")}</strong></div>
+        <div class="spec"><span>Canonical knowledge</span><strong>${det.knowledge && det.knowledge.length ? det.knowledge.map((k) => esc(`${k.doc_id}${k.version !== null && k.version !== undefined ? ` v${k.version}` : ""}`)).join(", ") : "not recorded"}</strong></div>
+        <div class="spec"><span>Catalogue review</span><strong>${esc(det.review_status || "unknown")}</strong></div>
+        <div class="spec"><span>Professional review</span><strong>${esc(det.professional_review_status || "not recorded")}</strong></div>
+        <div class="spec"><span>Usage rights</span><strong>${esc(det.usage_rights_status || "unknown")}</strong></div>
+        <div class="spec"><span>Publication</span><strong>${esc(det.publication_status || "unknown")}</strong></div>
         ${det.visual_assessment ? `<h2>Visual assessment (Qwen3-VL)</h2><div class="spec"><span>Status</span><strong>${esc(det.visual_assessment.status || "unknown")}</strong></div>${det.visual_assessment.clarity ? `<div class="spec"><span>Clarity</span><strong>${esc(det.visual_assessment.clarity)}</strong></div>` : ""}${det.visual_assessment.note ? `<div class="spec"><span>Note</span><strong>${esc(det.visual_assessment.note)}</strong></div>` : ""}` : ""}
         ${det.source_meta && (det.source_meta.license || det.source_meta.source_page_url) ? `<h2>Source &amp; Attribution</h2>${det.source_meta.source_id ? `<div class="spec"><span>Source</span><strong>${esc(det.source_meta.source_id)}</strong></div>` : ""}${det.source_meta.license ? `<div class="spec"><span>License</span><strong>${esc(det.source_meta.license)}</strong></div>` : ""}${det.source_meta.artist ? `<div class="spec"><span>Author / Attribution</span><strong>${esc(det.source_meta.artist)}</strong></div>` : ""}${det.source_meta.rights_status ? `<div class="spec"><span>Rights status</span><strong>${esc(det.source_meta.rights_status)}</strong></div>` : ""}${det.source_meta.source_page_url ? `<div class="spec"><span>Source page</span><strong><a href="${esc(det.source_meta.source_page_url)}" target="_blank" rel="noopener noreferrer">Open source ↗</a></strong></div>` : ""}` : ""}
         ${Object.keys(det.specs).length ? `<h2>Complete information</h2>${Object.entries(det.specs).map(([k, v]) => `<div class="spec"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join("")}` : ""}
@@ -1060,8 +1119,12 @@ function renderDetail(el) {
 
   $("det-back").addEventListener("click", () => { state.view = state.backView || "Dashboard"; render(); });
   el.querySelectorAll("[data-thumb]").forEach((t) => t.addEventListener("click", () => {
+    const im = det.images[Number(t.dataset.thumb)];
     const hero = $("det-hero");
-    if (hero) hero.src = det.images[Number(t.dataset.thumb)].src;
+    if (hero && im) hero.src = im.full_src || im.src;
+    const vl = $("det-view-label");
+    const roleLabel = im ? formatViewRole(im.view_role) : "";
+    if (vl && roleLabel) vl.innerHTML = `Selected view: <strong>${esc(roleLabel)}</strong>`;
   }));
   if ($("det-var")) $("det-var").addEventListener("change", (ev) => {
     const vid = ev.target.value;
@@ -1069,7 +1132,7 @@ function renderDetail(el) {
     const exactImgs = vid ? det.images.filter((im) => im.variant_id === vid) : [];
     const showImgs = exactImgs.length ? exactImgs : det.images.filter((im) => !im.variant_id);
     const hero = $("det-hero");
-    if (hero && showImgs.length) hero.src = showImgs[0].src;
+    if (hero && showImgs.length) hero.src = showImgs[0].full_src || showImgs[0].src;
   });
 }
 

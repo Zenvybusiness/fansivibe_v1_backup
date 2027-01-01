@@ -23,15 +23,40 @@ _VIEWS = {
 }
 
 
-def get_customer_appearance_reference(db: Session, canonical_id: str) -> dict[str, Any] | None:
-    """Return a published exact mapping only when knowledge and every view are eligible."""
+def _resolve_term_identity(
+    canonical_id: str,
+    k_index: dict[str, Any],
+) -> tuple[str, str] | None:
+    """Resolve exact canonical term -> (doc_id, entity_kind) from authoritative corpus, falling back to eligibility index."""
     index = corpus.build_index(corpus.load_documents())
     term = index["by_canonical"].get(("term", canonical_id))
-    if term is None or term.get("entity_kind") not in _VIEWS:
+    if term is not None and term.get("entity_kind") in _VIEWS:
+        return str(term["doc_id"]), str(term["entity_kind"])
+    matches = [
+        entry
+        for entry in k_index.values()
+        if getattr(entry, "doc_type", None) == "term"
+        and getattr(entry, "canonical_id", None) == canonical_id
+        and getattr(entry, "entity_kind", None) in _VIEWS
+    ]
+    if len(matches) == 1:
+        return str(matches[0].doc_id), str(matches[0].entity_kind)
+    return None
+
+
+def get_customer_appearance_reference(db: Session, canonical_id: str) -> dict[str, Any] | None:
+    """Return a published exact mapping only when authoritative knowledge and every view are eligible."""
+    k_index = load_knowledge_eligibility_index()
+    resolved = _resolve_term_identity(canonical_id, k_index)
+    if resolved is None:
         return None
-    doc_id = term["doc_id"]
-    knowledge = load_knowledge_eligibility_index().get(doc_id)
-    if knowledge is None or not knowledge.customer_eligible:
+    doc_id, entity_kind = resolved
+    knowledge = k_index.get(doc_id)
+    if (
+        knowledge is None
+        or not knowledge.customer_eligible
+        or getattr(knowledge, "source_layer", "authoritative") != "authoritative"
+    ):
         return None
 
     mappings = db.execute(
@@ -55,7 +80,7 @@ def get_customer_appearance_reference(db: Session, canonical_id: str) -> dict[st
     ).scalars().all()
     roles = tuple(asset.view_role for asset in views)
     if (
-        roles != _VIEWS[term["entity_kind"]]
+        roles != _VIEWS[entity_kind]
         or len({asset.sort_order for asset in views}) != 4
         or any(asset.sort_order != i or asset.pixel_width is None or asset.pixel_height is None for i, asset in enumerate(views))
         or sum(asset.asset_role == "primary" for asset in views) != 1
@@ -110,6 +135,8 @@ def get_customer_appearance_reference(db: Session, canonical_id: str) -> dict[st
             "effective_status": knowledge.effective_status,
             "customer_eligible": True,
             "mapping_role": mapping.mapping_role,
+            "version": getattr(knowledge, "version", None),
+            "source_layer": getattr(knowledge, "source_layer", "authoritative"),
         },
         "eligibility": {
             "customer_eligible": True,
@@ -135,6 +162,7 @@ def get_customer_appearance_reference_for_recommendation(
     ).scalars().all()
     matches = []
     index = corpus.build_index(corpus.load_documents())
+    k_index = load_knowledge_eligibility_index()
     for entry in entries:
         mapped = db.execute(
             select(CatalogueKnowledgeMapping.canonical_doc_id).where(
@@ -148,6 +176,9 @@ def get_customer_appearance_reference_for_recommendation(
                  if key[0] == "term" and term.get("doc_id") == mapped[0]),
                 None,
             )
+            if canonical is None:
+                ke = k_index.get(mapped[0])
+                canonical = getattr(ke, "canonical_id", None) if ke is not None else None
             reference = get_customer_appearance_reference(db, canonical) if canonical else None
             if reference is not None:
                 matches.append(reference)

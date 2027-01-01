@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 import hashlib
 import io
+from pathlib import Path
 from typing import Any, Optional
 from uuid import UUID, uuid4
 
@@ -607,13 +608,20 @@ def serialize_entry_detail(
     look_components = []
     for c in c_rows:
         comp_entry = db.get(CatalogueEntry, c.component_entry_id) if c.component_entry_id else None
+        expose_comp = comp_entry is not None and (
+            not customer_view or is_entry_customer_eligible(db, comp_entry)
+        )
         look_components.append(
             {
                 "id": str(c.id),
                 "slot_name": c.slot_name,
-                "component_entry_id": str(c.component_entry_id) if c.component_entry_id else None,
-                "component_collection_code": comp_entry.collection_code if comp_entry else None,
-                "component_title": comp_entry.title if comp_entry else c.placeholder_label,
+                "component_entry_id": str(comp_entry.id) if expose_comp else None,
+                "component_collection_code": comp_entry.collection_code if expose_comp else None,
+                "component_title": (
+                    comp_entry.title
+                    if expose_comp
+                    else (c.placeholder_label or "Unavailable component")
+                ),
                 "is_required": c.is_required,
                 "sort_order": c.sort_order,
                 "placeholder_label": c.placeholder_label,
@@ -1291,7 +1299,13 @@ def get_default_catalogue_visual_storage():
     provider = (getattr(settings, "media_storage_provider", "") or "").strip().lower()
     if provider == "r2" and getattr(settings, "r2_bucket_name", None):
         return ProductionVisualAssetStorage(get_default_storage_adapter(settings))
-    return ProductionVisualAssetStorage(LocalCatalogueObjectStorage())
+    raw_root = getattr(settings, "catalogue_local_media_root", None)
+    local_root = (
+        Path(raw_root).expanduser()
+        if isinstance(raw_root, str) and raw_root.strip()
+        else None
+    )
+    return ProductionVisualAssetStorage(LocalCatalogueObjectStorage(root=local_root))
 
 
 async def set_primary_media_asset(
@@ -1859,6 +1873,13 @@ async def submit_unified_entry(
                 resolved_vid = UUID(str(raw_m_vid))
             elif m.get("variant_client_id") is not None and str(m.get("variant_client_id")) in variant_ids:
                 resolved_vid = UUID(variant_ids[str(m.get("variant_client_id"))])
+            raw_view_role = m.get("view_role")
+            if raw_view_role is None:
+                view_role: Optional[str] = None
+            elif isinstance(raw_view_role, str):
+                view_role = raw_view_role.strip().lower() or None
+            else:
+                view_role = str(raw_view_role)
             asset = await attach_media_asset(
                 db,
                 entry_id=entry.id,
@@ -1874,6 +1895,7 @@ async def submit_unified_entry(
                 license_source_url=str(m.get("license_source_url") or ""),
                 attribution_text=str(m.get("attribution_text") or ""),
                 rights_status=str(m.get("rights_status") or "rights_check_required"),
+                view_role=view_role,
                 rights_notes=m.get("rights_notes"),
                 actor_id=actor_id,
                 storage=storage,

@@ -449,6 +449,31 @@ def _evaluate_entry_against_context(
     return True, reasons, limitations
 
 
+def _is_eligible_family_d_appearance_reference(db: Session, entry: CatalogueEntry) -> bool:
+    """True only for published Hairstyles/Beard Family D entries backed by one authoritative eligible term."""
+    if entry.content_family != "D" or entry.primary_category not in {
+        "Hairstyles",
+        "Beard and grooming",
+    }:
+        return False
+    primary_docs = db.execute(
+        select(CatalogueKnowledgeMapping.canonical_doc_id).where(
+            CatalogueKnowledgeMapping.entry_id == entry.id,
+            CatalogueKnowledgeMapping.mapping_role == "primary",
+        )
+    ).scalars().all()
+    if len(primary_docs) != 1:
+        return False
+    ke = load_knowledge_eligibility_index().get(primary_docs[0])
+    return (
+        ke is not None
+        and getattr(ke, "doc_type", None) == "term"
+        and getattr(ke, "entity_kind", None) in {"hair", "grooming"}
+        and bool(getattr(ke, "customer_eligible", False))
+        and getattr(ke, "source_layer", "authoritative") == "authoritative"
+    )
+
+
 def retrieve_published_candidates(
     db: Session,
     *,
@@ -490,16 +515,19 @@ def retrieve_published_candidates(
         if not ok:
             excluded_count += 1
             continue
+        role = {
+            "A": "commercial_product",
+            "B": "appearance_reference",
+            "C": "composite_look",
+            "D": "educational_context",
+            "E": "trend_context",
+        }.get(row.content_family, "unknown")
+        if role == "educational_context" and _is_eligible_family_d_appearance_reference(db, row):
+            role = "appearance_reference"
         candidates.append(
             {
                 "entry": ser,
-                "candidate_role": {
-                    "A": "commercial_product",
-                    "B": "appearance_reference",
-                    "C": "composite_look",
-                    "D": "educational_context",
-                    "E": "trend_context",
-                }.get(row.content_family, "unknown"),
+                "candidate_role": role,
                 "match_reasons": reasons,
                 "limitations": limitations,
                 "suitability_score": None,  # Never fabricated
@@ -551,6 +579,9 @@ def build_stylist_context_from_entry(
         "title": ser["title"],
         "short_description": ser["short_description"],
         "selected_variant": selected_variant,
+        "is_commercial_product": ser["content_family"] == "A",
+        "offers": ser["offers"],
+        "look_components": ser["look_components"],
         "eligible_attributes": ser["extension_payload"],
         "eligible_knowledge": k["eligible_knowledge"],
         "withheld_ineligible_knowledge": k["withheld_ineligible_count"],

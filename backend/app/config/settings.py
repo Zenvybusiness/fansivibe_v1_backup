@@ -316,6 +316,9 @@ class Settings(BaseSettings):
     media_storage_provider: str = Field(
         default="fake", alias="MEDIA_STORAGE_PROVIDER"
     )
+    catalogue_local_media_root: str | None = Field(
+        default=None, alias="FANSIVIBE_CATALOGUE_LOCAL_MEDIA_ROOT"
+    )
     r2_account_id: str | None = Field(
         default=None, alias="R2_ACCOUNT_ID", repr=False
     )

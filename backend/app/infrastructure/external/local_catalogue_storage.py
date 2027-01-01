@@ -28,11 +28,27 @@ class LocalCatalogueObjectStorage(ObjectStoragePort):
 
     def __init__(self, root: Optional[Path] = None) -> None:
         backend_root = Path(__file__).resolve().parents[3]
-        self._root = (
-            Path(root)
-            if root is not None
-            else backend_root / ".tmp" / "catalogue_media"
-        ).resolve()
+        if root is not None:
+            raw = str(root).strip()
+            if not raw or "\x00" in raw:
+                raise StoragePayloadError("Invalid local catalogue media root", key=raw)
+            candidate = Path(raw).expanduser()
+            if not candidate.is_absolute():
+                raise StoragePayloadError(
+                    "Local catalogue media root must be an absolute path", key=raw
+                )
+            resolved = candidate.resolve()
+            if resolved == Path(resolved.anchor):
+                raise StoragePayloadError(
+                    "Local catalogue media root cannot be filesystem root", key=raw
+                )
+            if resolved.exists() and not resolved.is_dir():
+                raise StoragePayloadError(
+                    "Local catalogue media root is not a directory", key=raw
+                )
+            self._root = resolved
+        else:
+            self._root = (backend_root / ".tmp" / "catalogue_media").resolve()
         self._root.mkdir(parents=True, exist_ok=True)
 
     def _resolve(self, key: str) -> Path:

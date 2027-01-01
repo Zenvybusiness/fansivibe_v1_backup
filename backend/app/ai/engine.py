@@ -138,8 +138,67 @@ def _selected_appearance_reference_reply(
     authenticated: bool,
 ) -> AssistantReply | None:
     category = str(reference.get("primary_category") or "").lower()
-    if category not in {"hairstyles", "beard and grooming"}:
-        return None
+    family = str(reference.get("content_family") or "").upper()
+    if family in {"A", "C"} or category not in {"hairstyles", "beard and grooming"}:
+        if family not in {"A", "C", "D"}:
+            return None
+        code = str(reference["collection_code"])
+        title = str(reference["title"])
+        desc = str(reference.get("short_description") or "").strip()
+        linked = reference.get("eligible_knowledge")
+        labels = [
+            str(item["label"])
+            for item in linked or []
+            if isinstance(item, dict) and isinstance(item.get("label"), str)
+        ]
+        if family == "A":
+            card_kind = "commercial_product"
+            text = f"Verified commercial product: {title} ({code})."
+        elif family == "C":
+            card_kind = "composite_look"
+            text = f"Verified outfit reference: {title} ({code})."
+        else:
+            card_kind = "reference_illustration"
+            text = f"Verified reference illustration: {title} ({code})."
+        if desc:
+            text += f" {desc}."
+        if family == "A":
+            fresh_offers = [
+                o for o in (reference.get("offers") or [])
+                if isinstance(o, dict) and o.get("price") is not None and o.get("include_in_price_comparison")
+            ]
+            if fresh_offers:
+                parts = [
+                    f"{o.get('retailer_name') or 'retailer'} {o.get('currency') or ''} {o['price']:.0f}".replace("  ", " ")
+                    for o in fresh_offers[:3]
+                ]
+                text += " Fresh offers: " + ", ".join(parts) + "."
+            else:
+                text += " No fresh verified retailer price is available."
+        elif family == "C":
+            comps = [
+                f"{c.get('slot_name')}: {c.get('component_title')}"
+                for c in (reference.get("look_components") or [])
+                if isinstance(c, dict) and c.get("component_title")
+            ]
+            if comps:
+                text += " Components: " + "; ".join(comps) + "."
+            text += " This is an outfit reference, not a purchasable bundle."
+        else:
+            text += " This is an educational reference illustration, not a purchasable retailer product."
+        if labels:
+            text += " Eligible knowledge references: " + ", ".join(labels) + "."
+        text += " Fit and sizing are not guaranteed without verified garment and user measurements."
+        return AssistantReply(
+            intent="catalogue_reference",
+            text=text,
+            cards=[SuggestionCard(
+                kind=card_kind,
+                title=title,
+                subtitle=desc or f"Verified {card_kind.replace('_', ' ')}",
+                referenceId=code,
+            )],
+        )
     code = str(reference["collection_code"])
     title = str(reference["title"])
     facts = [str(reference.get("short_description") or "").strip()]

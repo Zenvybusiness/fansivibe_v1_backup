@@ -155,6 +155,8 @@ class KnowledgeDocIndexEntry:
     effective_status: str
     customer_eligible: bool
     source_layer: str
+    canonical_id: Optional[str] = None
+    version: Optional[int] = None
 
 
 def _read_zip_docs(zip_path: Path) -> dict[str, dict[str, Any]]:
@@ -225,6 +227,7 @@ def load_knowledge_eligibility_index() -> dict[str, KnowledgeDocIndexEntry]:
             or chosen.get("alias")
             or doc_id
         )
+        raw_ver = chosen.get("version")
         index[doc_id] = KnowledgeDocIndexEntry(
             doc_id=doc_id,
             doc_type=str(chosen.get("doc_type") or "unknown"),
@@ -235,5 +238,7 @@ def load_knowledge_eligibility_index() -> dict[str, KnowledgeDocIndexEntry]:
             effective_status=effective_status,
             customer_eligible=customer_eligible,
             source_layer=source_layer,
+            canonical_id=str(chosen["canonical_id"]) if chosen.get("canonical_id") else None,
+            version=raw_ver if isinstance(raw_ver, int) else None,
         )
     return index
