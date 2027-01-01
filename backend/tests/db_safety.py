@@ -20,6 +20,7 @@ APPROVED_TEST_DB_PORT = 55432
 APPROVED_TEST_DB_DRIVER = "postgresql+psycopg"
 
 VC03_TEST_DB_NAME = "fansivibe_vc03_test"
+VC03_FRESH_TEST_DB_NAME = "fansivibe_vc03_fresh_test"
 VC03_TEST_DB_ROLE = "vc03_test"
 VC03_TEST_DB_PORT = 55433
 
@@ -49,6 +50,15 @@ APPROVED_TEST_PROFILES: dict[tuple[str, int, str, str], ApprovedTestProfile] = {
         host=APPROVED_TEST_DB_HOST,
         port=VC03_TEST_DB_PORT,
         database=VC03_TEST_DB_NAME,
+        role=VC03_TEST_DB_ROLE,
+        owner=None,
+        require_pg16=True,
+        forbid_bypassrls=True,
+    ),
+    (APPROVED_TEST_DB_HOST, VC03_TEST_DB_PORT, VC03_FRESH_TEST_DB_NAME, VC03_TEST_DB_ROLE): ApprovedTestProfile(
+        host=APPROVED_TEST_DB_HOST,
+        port=VC03_TEST_DB_PORT,
+        database=VC03_FRESH_TEST_DB_NAME,
         role=VC03_TEST_DB_ROLE,
         owner=None,
         require_pg16=True,

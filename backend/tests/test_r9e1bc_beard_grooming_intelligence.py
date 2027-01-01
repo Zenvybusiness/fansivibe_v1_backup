@@ -67,7 +67,7 @@ def summary(result, candidate_id):
     }
 
 
-def test_four_matched_scenarios_consume_only_internal_draft_claims(corpus_snapshot):
+def test_four_matched_scenarios_consume_only_internal_draft_claims(corpus_snapshot, tmp_path):
     base, before, docs, _index, overlay_count = corpus_snapshot
     cases = (
         ("uneven_growth_full_beard", {
@@ -123,7 +123,7 @@ def test_four_matched_scenarios_consume_only_internal_draft_claims(corpus_snapsh
             "development_legacy_recommendation_ids": [development.legacy_consumer_result.recommendation.top.id,
                 *[look.id for look in development.legacy_consumer_result.recommendation.alternatives]],
         })
-    (OUT / "scenario_results.json").write_text(json.dumps({
+    (tmp_path / "scenario_results.json").write_text(json.dumps({
         "overlay_before": overlay_count - 2, "overlay_after": overlay_count,
         "merged_documents": len(docs), "scenarios": output,
     }, indent=2) + "\n", encoding="utf-8")

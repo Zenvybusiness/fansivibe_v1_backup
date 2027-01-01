@@ -68,11 +68,11 @@ def evaluate(row, *, index, attrs, profile=None, wardrobe=()):
     )
 
 
-def test_collection_only_sources_and_four_controlled_personal_trend_scenarios():
+def test_collection_only_sources_and_four_controlled_personal_trend_scenarios(tmp_path):
     base, overlay, merged, merged_index, base_ids = dk.merged(dk.DEFAULT_ROOT)
     dk.customer_boundary(dk.DEFAULT_ROOT, base, overlay, merged_index, base_ids)
     assert len(base) == 489
-    assert len(overlay) == 617
+    assert len(overlay) == 618  # updated from 617 after DQ-01 overlay batch
     assert len(merged) == 1011
 
     inventory = json.loads(DATA.read_text(encoding="utf-8"))
@@ -139,4 +139,4 @@ def test_collection_only_sources_and_four_controlled_personal_trend_scenarios():
             "release_authorized": result.release_authorized,
             "ranking_effect": "none; K14.3 returns personal relevance separately and no D6 trend ranking is connected",
         })
-    OUT.write_text(json.dumps(scenarios, indent=2) + "\n", encoding="utf-8")
+    (tmp_path / "scenario_results.json").write_text(json.dumps(scenarios, indent=2) + "\n", encoding="utf-8")

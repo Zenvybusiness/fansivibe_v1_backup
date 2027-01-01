@@ -41,7 +41,7 @@ def session(preferences=None, docs=None):
     return value
 
 
-def test_five_matched_outfit_scenarios_preserve_selection_gates_and_trace_d3_inputs():
+def test_five_matched_outfit_scenarios_preserve_selection_gates_and_trace_d3_inputs(tmp_path):
     base, overlay, merged, index, base_ids = dk.merged(dk.DEFAULT_ROOT)
     dk.customer_boundary(dk.DEFAULT_ROOT, base, overlay, index, base_ids)
     cases = (
@@ -95,4 +95,4 @@ def test_five_matched_outfit_scenarios_preserve_selection_gates_and_trace_d3_inp
             "development_ranked_ids":[row[0] for row in signature(development)],
             "selected":outfit_rows,"ranking_changed":False,
             "limitations":["Existing D6 ranking is the operational compatibility score; no K11 rule is promoted into ranking.","Indian event requirements remain unknown without host/venue dress requirements."] if name=="indian_formal_incomplete" else []})
-    (OUT/"scenario_results.json").write_text(json.dumps(results,indent=2)+"\n",encoding="utf-8")
+    (tmp_path/"scenario_results.json").write_text(json.dumps(results,indent=2)+"\n",encoding="utf-8")

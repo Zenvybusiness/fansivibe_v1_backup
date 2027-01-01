@@ -322,7 +322,7 @@ def test_outfit_formulas_versus_general_principles_and_test_only_execution():
     assert t_ev.outfit_evaluation.outfit_formula_evaluation.status == INELIGIBLE_KNOWLEDGE
     assert t_ev.customer_eligible is False
 
-    # Reviewed relationship (rel-sneakers-pair-denim) fails closed in real mode, executes in test_only
+    # Reviewed relationship (rel-sneakers-pair-denim) requires explanation-scoped descriptive receipt
     fw_cand = FashionCandidateInput(
         candidate_id="outfit-fw-rel",
         fashion_category="outfit",
@@ -341,6 +341,10 @@ def test_outfit_formulas_versus_general_principles_and_test_only_execution():
             "term-white-sneakers": object(),  # type: ignore[dict-item]
             "rel-sneakers-pair-denim": object(),  # type: ignore[dict-item]
         },
+        receipt_purposes={
+            "term-white-sneakers": "explanation",
+            "rel-sneakers-pair-denim": "explanation",
+        },
         diagnostics=(),
         bundle_digest="test-digest-fw",
     )
@@ -353,14 +357,30 @@ def test_outfit_formulas_versus_general_principles_and_test_only_execution():
     )
     assert fw_real.evaluations[0].outfit_evaluation.outfit_component_compatibility.status == INELIGIBLE_KNOWLEDGE
 
+    # Explanation-only descriptive receipt must NOT authorize decision_evaluation / ranking
+    fw_decision = evaluate_fashion_candidates_internal(
+        ctx,
+        [fw_cand],
+        explicit_queries=(
+            KnowledgeQuery(domain="footwear", concept="white-sneakers", usage_purpose="decision_evaluation"),
+        ),
+        receipt_bundles_by_domain={"footwear": fw_bundle},
+        allow_test_only=True,
+        usage_purpose="decision_evaluation",
+    )
+    assert fw_decision.evaluations[0].outfit_evaluation.outfit_component_compatibility.status == INELIGIBLE_KNOWLEDGE
+    assert fw_decision.evaluations[0].customer_eligible is False
+
+    # Purpose-matched explanation request supports descriptive compatibility without customer eligibility
     fw_test = evaluate_fashion_candidates_internal(
         ctx,
         [fw_cand],
         explicit_queries=(
-            KnowledgeQuery(domain="footwear", concept="white-sneakers"),
+            KnowledgeQuery(domain="footwear", concept="white-sneakers", usage_purpose="explanation"),
         ),
         receipt_bundles_by_domain={"footwear": fw_bundle},
         allow_test_only=True,
+        usage_purpose="explanation",
     )
     assert fw_test.evaluations[0].outfit_evaluation.outfit_component_compatibility.status == SUPPORTED_COMPATIBLE
     assert fw_test.evaluations[0].customer_eligible is False

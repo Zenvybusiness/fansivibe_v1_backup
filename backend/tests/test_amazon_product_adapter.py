@@ -551,13 +551,16 @@ def test_synthetic_fixture_isolation(db):
 
 
 # 9. Offer API and Outbound Redirect Flow
-def test_offer_api_and_redirect_flow(db):
+def test_offer_api_and_redirect_flow(db, monkeypatch):
+    from app.config.settings import get_settings
+    from app.infrastructure.db.models import CatalogueEntry
+
     with db() as session:
         repo = DiscoveryRepositorySQL(session)
         event_repo = DiscoveryEventRepositorySQL(session)
 
-        # Ingest genuine Amazon item
-        raw_item = _sample_paapi_item(asin="B09AMZREDIRECT", price=1799.0)
+        # Ingest genuine Amazon item (10-char ASIN)
+        raw_item = _sample_paapi_item(asin="B09AMZREDI", price=1799.0)
         raw = AmazonProductAdapter(
             associate_tag="fansivibe-21",
             records=None,
@@ -581,37 +584,82 @@ def test_offer_api_and_redirect_flow(db):
         app.dependency_overrides[get_optional_user_id] = lambda: None
 
         client = TestClient(app)
-        offers_resp = client.get(f"/v1/discovery/products/{product.id}/offers")
-        assert offers_resp.status_code == 200
-        offers_data = offers_resp.json()
-        assert offers_data["isSyntheticFixture"] is False
-        assert len(offers_data["offers"]) == 1
-        off0 = offers_data["offers"][0]
-        assert off0["retailer"]["name"] == "Amazon India"
-        assert off0["retailer"]["slug"] == SOURCE_AMAZON_IN
-        assert off0["price"] == 1799.0
-        assert off0["isPriceFresh"] is True
-        assert off0["freshnessStatus"] == "fresh"
+        try:
+            offers_resp = client.get(f"/v1/discovery/products/{product.id}/offers")
+            assert offers_resp.status_code == 200
+            offers_data = offers_resp.json()
+            assert offers_data["isSyntheticFixture"] is False
+            assert len(offers_data["offers"]) == 1
+            off0 = offers_data["offers"][0]
+            assert off0["retailer"]["name"] == "Amazon India"
+            assert off0["retailer"]["slug"] == SOURCE_AMAZON_IN
+            assert off0["price"] == 1799.0
+            assert off0["isPriceFresh"] is True
+            assert off0["freshnessStatus"] == "fresh"
 
-        # Verify GET /v1/discovery/offers/{offer_id}/redirect
-        redirect_resp = client.get(
-            f"/v1/discovery/offers/{offer.id}/redirect?guestSessionId=00000000-0000-4000-8000-000000000001&surface=product_offer_sheet",
-            follow_redirects=False,
-        )
-        assert redirect_resp.status_code == 307
-        dest = redirect_resp.headers["location"]
-        assert "amazon.in" in dest
-        assert "fansivibe-21" in dest
+            # Fail-closed: unconfigured/unapproved/unattested Amazon offer must return 403
+            monkeypatch.delenv("AMAZON_ASSOCIATE_TAG", raising=False)
+            monkeypatch.setenv("AMAZON_MOBILE_APP_APPROVED", "false")
+            monkeypatch.delenv("AMAZON_MOBILE_APP_APPROVAL_EVIDENCE_REF", raising=False)
+            get_settings.cache_clear()
+            blocked_resp = client.get(
+                f"/v1/discovery/offers/{offer.id}/redirect?guestSessionId=00000000-0000-4000-8000-000000000001&surface=product_offer_sheet",
+                follow_redirects=False,
+            )
+            assert blocked_resp.status_code == 403
+            assert blocked_resp.json()["error"]["code"] == "MISSING_TRACKING_ID_CONFIG"
 
-        # Verify offer_click event recorded
-        events = session.execute(
-            select(DiscoveryEvent).where(DiscoveryEvent.event_type == "offer_click")
-        ).scalars().all()
-        assert len(events) == 1
-        ev = events[0]
-        assert ev.surface == "product_offer_sheet"
-        assert ev.metadata_["retailer"] == "Amazon India"
-        assert ev.metadata_["retailerSlug"] == SOURCE_AMAZON_IN
-        assert ev.metadata_["offerId"] == str(offer.id)
+            # Authorized fixture: verified affiliate_url + server tracking tag + mobile app approval + founder attestation
+            offer.affiliate_url = "https://www.amazon.in/dp/B09AMZREDI?tag=fansivibe-21"
+            entry = CatalogueEntry(
+                collection_code="AMZ-B09AMZREDI",
+                content_family="A",
+                primary_category="Clothing",
+                primary_subcategory="Shirts",
+                title=product.title,
+                short_description="Test Amazon redirect attestation fixture.",
+                target_product_id=product.id,
+                created_by="test",
+                updated_by="test",
+                extension_payload={
+                    "amazon_affiliate_verifications": {
+                        str(offer.id): {
+                            "product_url": offer.product_url,
+                            "affiliate_url": offer.affiliate_url,
+                            "variant_id": str(offer.variant_id) if offer.variant_id else None,
+                            "founder_confirmed": True,
+                        }
+                    }
+                },
+            )
+            session.add(entry)
+            session.commit()
 
-        app.dependency_overrides.clear()
+            monkeypatch.setenv("AMAZON_ASSOCIATE_TAG", "fansivibe-21")
+            monkeypatch.setenv("AMAZON_MOBILE_APP_APPROVED", "true")
+            monkeypatch.setenv("AMAZON_MOBILE_APP_APPROVAL_EVIDENCE_REF", "test-approval-ref-001")
+            get_settings.cache_clear()
+
+            # Verify GET /v1/discovery/offers/{offer_id}/redirect
+            redirect_resp = client.get(
+                f"/v1/discovery/offers/{offer.id}/redirect?guestSessionId=00000000-0000-4000-8000-000000000001&surface=product_offer_sheet",
+                follow_redirects=False,
+            )
+            assert redirect_resp.status_code == 307
+            dest = redirect_resp.headers["location"]
+            assert "amazon.in" in dest
+            assert "fansivibe-21" in dest
+
+            # Verify offer_click event recorded
+            events = session.execute(
+                select(DiscoveryEvent).where(DiscoveryEvent.event_type == "offer_click")
+            ).scalars().all()
+            assert len(events) == 1
+            ev = events[0]
+            assert ev.surface == "product_offer_sheet"
+            assert ev.metadata_["retailer"] == "Amazon India"
+            assert ev.metadata_["retailerSlug"] == SOURCE_AMAZON_IN
+            assert ev.metadata_["offerId"] == str(offer.id)
+        finally:
+            app.dependency_overrides.clear()
+            get_settings.cache_clear()

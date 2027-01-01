@@ -32,7 +32,7 @@ def evaluate(context, docs, queries):
     return result, combined
 
 
-def test_four_matched_scenarios_consume_new_claims_without_new_score(snapshot):
+def test_four_matched_scenarios_consume_new_claims_without_new_score(snapshot, tmp_path):
     base, docs, _ = snapshot
     updated = {row['doc_id'] for row in json.loads((OUT/'evidence_inventory.json').read_text())['updates']}
     original = {d['doc_id']:d for d in base}
@@ -65,7 +65,7 @@ def test_four_matched_scenarios_consume_new_claims_without_new_score(snapshot):
             assert len(contribution['missing_personal_fields'])==3
         traces.append(dict(scenario=name,inputs=dict(profile=profile,preferred_look=candidate,occasion=occasion,styling_minutes=minutes),
                            authoritative=baseline,development_before_batch=prior,development=development))
-    (OUT/'scenario_results.json').write_text(json.dumps(traces,indent=2,default=str)+'\n',encoding='utf-8')
+    (tmp_path/'scenario_results.json').write_text(json.dumps(traces,indent=2,default=str)+'\n',encoding='utf-8')
 
 
 def test_practical_guidance_requires_resolved_evidence_and_respects_exclusion(snapshot):

@@ -15,7 +15,7 @@ FW = "rule-k11-footwear"
 ACC = "rule-k11-accessories"
 
 
-def test_four_combined_scenarios_consume_sourced_draft_claims_without_customer_activation():
+def test_four_combined_scenarios_consume_sourced_draft_claims_without_customer_activation(tmp_path):
     base, overlay, merged, index, base_ids = dk.merged(dk.DEFAULT_ROOT)
     dk.customer_boundary(dk.DEFAULT_ROOT, base, overlay, index, base_ids)
     original = {doc["doc_id"]: doc for doc in base}
@@ -67,5 +67,5 @@ def test_four_combined_scenarios_consume_sourced_draft_claims_without_customer_a
         traces.append({"scenario": name, "customer_context": {"occasion": occasion, "activity": activity, "practical_restrictions": restrictions},
             "candidate_inputs_supplied": [c.candidate_id for c in candidates], "baseline_customer_eligible": [e.customer_eligible for e in baseline.evaluations],
             "development": items, "ranking_change": False, "outcome": "clarification only; statuses and customer eligibility unchanged"})
-    (OUT / "scenario_results.json").write_text(json.dumps(traces, indent=2) + "\n", encoding="utf-8")
+    (tmp_path / "scenario_results.json").write_text(json.dumps(traces, indent=2) + "\n", encoding="utf-8")
 
